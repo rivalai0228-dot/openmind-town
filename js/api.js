@@ -1,5 +1,5 @@
 /* Google 試算表後台連線。config.js 的 API_URL 有填才會啟用；沒填就維持原本的做法。 */
-import { API_URL } from './config.js?v=20261116a';
+import { API_URL } from './config.js?v=20261129a';
 
 export const apiOn = () => !!API_URL;
 
@@ -51,4 +51,21 @@ export async function sendPaw(id, delta) {
 export async function submitCheer(text, name, agree, website) {
   if (!apiOn()) return { ok: false, error: 'off' };
   try { return await post({ action: 'submit', text, name, agree, website }); } catch (e) { return { ok: false, error: 'network' }; }
+}
+
+/** 學員分享牆（已上牆的心得與照片） */
+export async function getShares() {
+  if (!apiOn()) return null;
+  try { const d = await getJSON({ action: 'shares', t: Date.now() }); return d && d.ok ? d.shares || [] : null; } catch (e) { return null; }
+}
+
+/** 學員分享：心得＋最多 3 張照片（已在手機上縮小成 JPEG） */
+export async function submitShare(body) {
+  if (!apiOn()) return { ok: false, error: 'off' };
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 60000);
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'share', ...body }), signal: ctrl.signal });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'network' }; } finally { clearTimeout(timer); }
 }

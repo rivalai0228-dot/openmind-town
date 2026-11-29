@@ -14,6 +14,8 @@
  * - 訪客在打氣小站送出的留言，會出現在「打氣牆留言」分頁。
  * - 想放上打氣牆，就把那一列「上牆」打勾；取消勾選就會從牆上拿掉。
  * - 「腳印」欄是大家蓋腳印的總數，「造訪統計」是每棟房子被打開的總次數。
+ * - 學員在「學員分享屋」送出的心得會在「學員分享」分頁，照片存在雲端硬碟「慢熟小鎮學員照片」資料夾。
+ *   把「上牆」打勾就會出現在分享牆（只放學員同意公開的心得／照片）。
  */
 
 /** 後台試算表的 ID（網址 /d/ 後面那一串） */
@@ -26,7 +28,12 @@ const WALL_HEADERS = ['時間', '留言', '暱稱', '同意刊登', '上牆', '�
 const BUILDINGS = {
   post: '祝福郵局', roast: '烘豆小屋', market: '市集廣場', library: '慢讀文章館',
   office: '慢熟生活所', reading: '閱讀共鳴屋', cheer: '打氣小站',
+  calm: '狗狗安定站', share: '學員分享屋',
 };
+const SHARE_SHEET = '學員分享';
+const SHARE_HEADERS = ['時間', '活動', '心得', '暱稱', '同意公開心得', '同意公開照片', '上牆', '照片', '編號', '照片已開放'];
+const PHOTO_FOLDER = '慢熟小鎮學員照片';
+const MAX_SHARE_TEXT = 300, MAX_PHOTOS = 3, MAX_PHOTO_B64 = 3000000;
 const MAX_TEXT = 80, MAX_NAME = 10;
 
 /** 第一次使用：建立分頁、標題、打勾框 */
@@ -47,6 +54,9 @@ function setup() {
   st.setFrozenRows(1);
   st.getRange(1, 1, 1, 3).setFontWeight('bold').setBackground('#F3EADB');
 
+  shareSheet_();
+  photoFolder_(); // 第一次執行會請你允許使用雲端硬碟（存學員照片用）
+
   // 歡迎留言（已上牆）
   if (ws.getLastRow() === 1) {
     ws.appendRow([new Date(), '歡迎來到打氣小站！累了就在這裡坐一下，看看大家的打氣，也留一句給自己或別人。', '吱吱', '是', true, 0, 'zz-001', '吱吱']);
@@ -63,6 +73,7 @@ function doGet(e) {
   if (action === 'wall') return json({ ok: true, wall: getWall() });
   if (action === 'stats') return json({ ok: true, visits: getStats() });
   if (action === 'all') return json({ ok: true, wall: getWall(), visits: getStats() });
+  if (action === 'shares') return json({ ok: true, shares: getShares() });
   return json({ ok: true, name: 'openmind-town' });
 }
 
@@ -76,6 +87,7 @@ function doPost(e) {
     if (d.action === 'submit') return json(submit(d));
     if (d.action === 'paw') return json(paw(d));
     if (d.action === 'visit') return json(visit(d));
+    if (d.action === 'share') return json(share(d));
     return json({ ok: false, error: 'unknown_action' });
   } catch (err) {
     return json({ ok: false, error: 'busy' });
@@ -85,7 +97,7 @@ function doPost(e) {
 }
 
 /** 防灌爆：每 10 分鐘全站上限（留言 30 則、腳印 300 次、造訪 1000 次） */
-const LIMITS = { submit: 30, paw: 300, visit: 1000 };
+const LIMITS = { submit: 30, paw: 300, visit: 1000, share: 20 };
 function tooMany(action) {
   const max = LIMITS[action];
   if (!max) return false;
@@ -168,6 +180,99 @@ function getStats() {
   if (!st || st.getLastRow() < 2) return out;
   st.getRange(2, 1, st.getLastRow() - 1, 3).getValues().forEach(r => { if (r[0]) out[r[0]] = Number(r[2]) || 0; });
   return out;
+}
+
+/* ---------- 學員分享屋 ---------- */
+function shareSheet_() {
+  const ss = book();
+  let ws = ss.getSheetByName(SHARE_SHEET);
+  if (!ws) {
+    ws = ss.insertSheet(SHARE_SHEET);
+    ws.appendRow(SHARE_HEADERS);
+    ws.setFrozenRows(1);
+    ws.getRange(1, 1, 1, SHARE_HEADERS.length).setFontWeight('bold').setBackground('#F3EADB');
+    ws.setColumnWidth(1, 150); ws.setColumnWidth(3, 360); ws.setColumnWidth(8, 260);
+    ws.getRange('C:C').setWrap(true); ws.getRange('H:H').setWrap(true);
+  }
+  return ws;
+}
+
+/** 照片放在雲端硬碟的「慢熟小鎮學員照片」資料夾（只有你看得到，打勾上牆才會開放那幾張） */
+function photoFolder_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('PHOTO_FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder(PHOTO_FOLDER);
+  props.setProperty('PHOTO_FOLDER_ID', f.getId());
+  return f;
+}
+
+/** 學員送出心得／照片：先進試算表，等吱吱勾選「上牆」才公開 */
+function share(d) {
+  if (d.website) return { ok: true };
+  const text = String(d.text || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, MAX_SHARE_TEXT);
+  const ev = clean(d.event, 30), name = clean(d.name, MAX_NAME);
+  const photos = Array.isArray(d.photos) ? d.photos.slice(0, MAX_PHOTOS) : [];
+  if (!text && !photos.length) return { ok: false, error: 'empty' };
+  const id = 's' + Utilities.getUuid().slice(0, 8);
+  const links = [];
+  if (photos.length) {
+    const folder = photoFolder_();
+    const stamp = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMdd-HHmm');
+    photos.forEach((b64, i) => {
+      if (typeof b64 !== 'string' || b64.length > MAX_PHOTO_B64) return;
+      const bytes = Utilities.base64Decode(b64);
+      if (bytes.length < 4 || (bytes[0] & 0xff) !== 0xff || (bytes[1] & 0xff) !== 0xd8) return; // 只收 JPEG
+      const file = folder.createFile(Utilities.newBlob(bytes, 'image/jpeg', stamp + '-' + id + '-' + (i + 1) + '.jpg'));
+      file.setDescription((ev ? ev + '｜' : '') + (name || '匿名'));
+      links.push(file.getUrl());
+    });
+  }
+  const ws = shareSheet_();
+  ws.appendRow([new Date(), ev, text, name, d.agreeText ? '是' : '否', d.agreePhoto && links.length ? '是' : '否', false, links.join('\n'), id, '']);
+  ws.getRange(ws.getLastRow(), 7).insertCheckboxes();
+  return { ok: true, id: id, photos: links.length };
+}
+
+const fileIdOf_ = url => (String(url).match(/[-\w]{25,}/) || [''])[0];
+
+/** 已勾選上牆的分享（最新在前，最多 60 則）。只放學員同意公開的部分。 */
+function getShares() {
+  const ws = book().getSheetByName(SHARE_SHEET);
+  if (!ws || ws.getLastRow() < 2) return [];
+  const n = ws.getLastRow() - 1;
+  const rows = ws.getRange(2, 1, n, SHARE_HEADERS.length).getValues();
+  const tz = Session.getScriptTimeZone() || 'Asia/Taipei';
+  const out = [];
+  rows.forEach((r, i) => {
+    if (r[6] !== true) return;
+    const okText = r[4] === '是', okPhoto = r[5] === '是';
+    const ids = okPhoto ? String(r[7]).split(/\s+/).map(fileIdOf_).filter(Boolean) : [];
+    if (ids.length && r[9] !== '是') {
+      ids.forEach(fid => { try { DriveApp.getFileById(fid).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {} });
+      ws.getRange(i + 2, 10).setValue('是');
+    }
+    const text = okText ? String(r[2]) : '';
+    if (!text && !ids.length) return;
+    out.push({
+      id: String(r[8]), event: String(r[1] || ''), text: text, from: okText ? String(r[3] || '匿名') : '學員',
+      date: r[0] instanceof Date ? Utilities.formatDate(r[0], tz, 'yyyy-MM-dd') : String(r[0]).slice(0, 10),
+      photos: ids.map(fid => 'https://drive.google.com/thumbnail?id=' + fid + '&sz=w800'),
+    });
+  });
+  return out.reverse().slice(0, 60);
+}
+
+/** 照片取消上牆後，想把它改回只有自己看得到：執行這個函式 */
+function closeUnpublishedPhotos() {
+  const ws = book().getSheetByName(SHARE_SHEET);
+  if (!ws || ws.getLastRow() < 2) return;
+  const rows = ws.getRange(2, 1, ws.getLastRow() - 1, SHARE_HEADERS.length).getValues();
+  rows.forEach((r, i) => {
+    if (r[6] === true || r[9] !== '是') return;
+    String(r[7]).split(/\s+/).map(fileIdOf_).filter(Boolean).forEach(fid => { try { DriveApp.getFileById(fid).setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE); } catch (e) {} });
+    ws.getRange(i + 2, 10).setValue('');
+  });
 }
 
 /** 整理：拿掉多餘的空白打勾框，補上歡迎留言（執行一次即可） */

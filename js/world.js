@@ -1,8 +1,8 @@
 /* 3D 小鎮：島、房子、霓虹燈、樹、雲、狗狗、角色。 */
 import * as THREE from '../lib/three.module.min.js';
-import { save, reducedMotion } from './store.js?v=20261116a';
-import { CHEER_WALL } from './config.js?v=20261116a';
-import { apiOn, remote } from './api.js?v=20261116a';
+import { save, reducedMotion } from './store.js?v=20261129a';
+import { CHEER_WALL, XMAS } from './config.js?v=20261129a';
+import { apiOn, remote } from './api.js?v=20261129a';
 
 export { THREE };
 
@@ -141,6 +141,7 @@ function building(id, name, x, z, build, size = [4.5, 4.5, 6], opt = {}) {
     labelY: opt.labelY ?? 8.1,
     labelOpt: opt.label || {},
     door: new THREE.Vector3(x, 0, z + size[1] / 2 + 1.6),
+    size,
     solid: opt.solid === false ? null : [2.8, 2.6],
   };
   lb.position.set(0, b.labelY, 0);
@@ -260,7 +261,23 @@ building('calm', '狗狗安定站', 0, -11, g => {
   mesh(new THREE.CylinderGeometry(0.45, 0.4, 0.18, 14), '#B4704E', 2.7, 0.09, 1.6, g);
 }, [4.2, 3.8, 5.6]);
 
+/* 學員分享屋（相片小屋：門口有一張大拍立得） */
+building('share', '學員分享屋', 15.5, -9, g => {
+  house(g, { w: 4.4, d: 4, h: 3, body: '#FFF8EE', roof: '#C98E9E' });
+  const pf = new THREE.Group(); pf.position.set(1.35, 1.95, 2.12); pf.rotation.z = -0.08; g.add(pf);
+  mesh(new THREE.BoxGeometry(1.25, 1.45, 0.08), '#FFFFFF', 0, 0, 0, pf);
+  mesh(new THREE.BoxGeometry(1.05, 0.95, 0.05), '#BFD9DE', 0, 0.14, 0.05, pf);
+  mesh(new THREE.BoxGeometry(1.05, 0.35, 0.05), '#CBDCC0', 0, -0.17, 0.06, pf);
+  mesh(new THREE.SphereGeometry(0.13, 10, 8), '#F2D27A', 0.28, 0.4, 0.08, pf);
+  const cam = new THREE.Group(); cam.position.set(-2.9, 0, 2.2); g.add(cam);
+  mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 6), INK, 0, 0.5, 0, cam);
+  mesh(new THREE.BoxGeometry(0.8, 0.5, 0.42), '#3F322A', 0, 1.2, 0, cam);
+  mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.18, 14), '#DDE7E3', 0, 1.2, 0.28, cam).rotation.x = Math.PI / 2;
+  mesh(new THREE.BoxGeometry(0.18, 0.1, 0.12), '#C98E9E', 0.25, 1.5, 0, cam);
+}, [4.4, 4, 6.4]);
+
 /* 主要道路 */
+pathSeg(9, -1.4, 15.5, -1.4); pathSeg(15.5, -5, 15.5, -1.4);
 pathSeg(0, -9.1, 0, -1.4);
 pathSeg(0, 20, 0, 6); pathSeg(-9, 15.6, 9, 15.6);
 pathSeg(-5, 8.6, 5, 8.6); pathSeg(-5, 8.6, -5, -1.4); pathSeg(5, 8.6, 5, -1.4);
@@ -269,7 +286,7 @@ pathSeg(-17, 8.6, -5, 8.6); pathSeg(-17, 6.6, -17, 8.6);
 pathSeg(5, 8.6, 17, 8.6); pathSeg(17, 6.6, 17, 8.6);
 
 /* ---------- 霓虹燈：每棟房子的造訪次數 ---------- */
-const NEON_COLORS = { post: '#FF5C8A', roast: '#FFB23F', market: '#3FE0D0', library: '#7CC6FF', office: '#C59BFF', reading: '#9BF06B', cheer: '#FF9F6B', calm: '#5DD39E' };
+const NEON_COLORS = { post: '#FF5C8A', roast: '#FFB23F', market: '#3FE0D0', library: '#7CC6FF', office: '#C59BFF', reading: '#9BF06B', cheer: '#FF9F6B', calm: '#5DD39E', share: '#FFE066' };
 function neonCanvas(text, color) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 160;
   const x = c.getContext('2d');
@@ -333,6 +350,121 @@ export function blocked(p) {
 }
 
 /* ---------- 樹、花、雲 ---------- */
+/* ---------- 聖誕節佈置（config.js 的 XMAS 改成 false 就收起來） ---------- */
+const twinkles = [], deers = [], snow = { pts: null };
+if (XMAS) {
+  const RED = '#C8323C', GREEN = '#2F6B45', GOLD = '#F2C14E';
+  const glow = (c, k = 0.6) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: k, roughness: 0.4 });
+
+  /* 拐杖糖 */
+  const caneSeg = new THREE.CylinderGeometry(0.075, 0.075, 0.2, 8);
+  const caneHook = new THREE.TorusGeometry(0.17, 0.075, 8, 14, Math.PI);
+  function cane(parent, x, z, ry = 0) {
+    const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; c.scale.setScalar(1.25); parent.add(c);
+    for (let i = 0; i < 5; i++) mesh(caneSeg, i % 2 ? '#FFFFFF' : RED, 0, 0.1 + i * 0.2, 0, c);
+    mesh(caneHook, RED, -0.17, 1.0, 0, c);
+    mesh(new THREE.SphereGeometry(0.075, 8, 6), '#FFFFFF', -0.34, 1.0, 0, c);
+    return c;
+  }
+  /* 聖誕花圈 */
+  const wreathGeo = new THREE.TorusGeometry(0.42, 0.14, 8, 20);
+  const berryGeo = new THREE.SphereGeometry(0.06, 6, 4);
+  function wreath(parent, x, y, z) {
+    const w = new THREE.Group(); w.position.set(x, y, z); parent.add(w);
+    mesh(wreathGeo, GREEN, 0, 0, 0, w);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.3; mesh(berryGeo, i % 2 ? RED : GOLD, Math.cos(a) * 0.42, Math.sin(a) * 0.42, 0.13, w); }
+    mesh(new THREE.BoxGeometry(0.22, 0.16, 0.06), RED, -0.13, -0.42, 0.14, w).rotation.z = 0.4;
+    mesh(new THREE.BoxGeometry(0.22, 0.16, 0.06), RED, 0.13, -0.42, 0.14, w).rotation.z = -0.4;
+    mesh(new THREE.SphereGeometry(0.07, 8, 6), RED, 0, -0.42, 0.16, w);
+  }
+  /* 聖誕樹（大小都用這個） */
+  function xtree(x, z, s = 1, gifts = true) {
+    const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(s); scene.add(t);
+    mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.7, 8), '#8A5A3E', 0, 0.35, 0, t);
+    [[1.5, 1.5, 1.3], [1.2, 1.3, 2.2], [0.85, 1.1, 3.0]].forEach(([r, h, y]) => mesh(new THREE.ConeGeometry(r, h, 9), GREEN, 0, y, 0, t));
+    const star = mesh(new THREE.OctahedronGeometry(0.28, 0), glow(GOLD, 0.9), 0, 3.75, 0, t);
+    star.scale.set(1, 1.2, 0.5); twinkles.push({ m: star, p: 0, base: 0.9 });
+    const cols = [RED, GOLD, '#FFFFFF', '#7CC6FF', '#F4A6C0'];
+    for (let i = 0; i < 16; i++) {
+      const y = 0.9 + (i / 16) * 2.4, r = 1.35 - (y - 0.7) * 0.42, a = i * 2.4;
+      const o = mesh(new THREE.SphereGeometry(0.1, 8, 6), glow(cols[i % cols.length], 0.35), Math.cos(a) * r, y, Math.sin(a) * r, t);
+      twinkles.push({ m: o, p: i * 0.9, base: 0.35 });
+    }
+    if (gifts) [[0.9, 0.7, RED, '#FFFFFF'], [-0.8, 0.9, '#6E8063', RED], [0.2, 1.2, '#F2D27A', RED]].forEach(([gx, gz, c, rib]) => {
+      mesh(new THREE.BoxGeometry(0.5, 0.42, 0.5), c, gx, 0.21, gz, t);
+      mesh(new THREE.BoxGeometry(0.52, 0.44, 0.1), rib, gx, 0.21, gz, t);
+      mesh(new THREE.BoxGeometry(0.1, 0.44, 0.52), rib, gx, 0.21, gz, t);
+    });
+    return t;
+  }
+  /* 馴鹿 */
+  function deer(x, z, ry, lead = false) {
+    const d = new THREE.Group(); d.position.set(x, 0, z); d.rotation.y = ry; scene.add(d);
+    const fur = '#9A6B4A', light = '#E8D5BC', horn = '#D9BE8E';
+    mesh(new THREE.BoxGeometry(1.15, 0.55, 0.5), fur, 0, 0.95, 0, d);
+    mesh(new THREE.BoxGeometry(0.7, 0.2, 0.42), light, 0, 0.7, 0, d);
+    for (const [lx, lz] of [[-0.4, -0.17], [-0.4, 0.17], [0.4, -0.17], [0.4, 0.17]]) mesh(new THREE.BoxGeometry(0.13, 0.7, 0.13), fur, lx, 0.35, lz, d);
+    mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), '#FFFFFF', -0.62, 1.12, 0, d);
+    const head = new THREE.Group(); head.position.set(0.55, 1.2, 0); d.add(head);
+    mesh(new THREE.BoxGeometry(0.28, 0.5, 0.3), fur, 0.05, 0.15, 0, head).rotation.z = -0.35;
+    mesh(new THREE.BoxGeometry(0.42, 0.34, 0.34), fur, 0.22, 0.48, 0, head);
+    mesh(new THREE.BoxGeometry(0.22, 0.2, 0.26), light, 0.45, 0.42, 0, head);
+    mesh(new THREE.SphereGeometry(lead ? 0.1 : 0.07, 10, 8), lead ? glow(RED, 1.1) : '#3F322A', 0.58, 0.45, 0, head);
+    for (const s of [-1, 1]) {
+      mesh(new THREE.BoxGeometry(0.06, 0.06, 0.06), INK, 0.35, 0.55, 0.14 * s, head);
+      mesh(new THREE.BoxGeometry(0.08, 0.16, 0.18), fur, 0.1, 0.62, 0.2 * s, head).rotation.x = 0.6 * s;
+      const a = new THREE.Group(); a.position.set(0.15, 0.65, 0.1 * s); a.rotation.x = -0.35 * s; head.add(a);
+      mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.55, 5), horn, 0, 0.27, 0, a);
+      mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.28, 5), horn, 0.09, 0.4, 0, a).rotation.z = -0.8;
+      mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.22, 5), horn, -0.08, 0.5, 0, a).rotation.z = 0.8;
+    }
+    mesh(new THREE.TorusGeometry(0.22, 0.04, 6, 14), RED, 0.05, 0.05, 0, head).rotation.y = Math.PI / 2;
+    deers.push({ d, head, p: Math.random() * 6 });
+    return d;
+  }
+
+  /* 小鎮入口：大聖誕樹＋馴鹿雪橇 */
+  xtree(-3.3, 12.4, 1.15);
+  deer(3.2, 11.6, Math.PI * 0.85, true);
+  deer(4.6, 12.6, Math.PI * 0.85);
+  const sl = new THREE.Group(); sl.position.set(6.3, 0, 13.9); sl.rotation.y = Math.PI * 0.85; scene.add(sl);
+  mesh(new THREE.BoxGeometry(1.4, 0.5, 0.9), RED, 0, 0.55, 0, sl);
+  mesh(new THREE.BoxGeometry(0.25, 0.8, 0.9), RED, -0.6, 0.85, 0, sl);
+  for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(1.8, 0.06, 0.07), GOLD, 0.05, 0.18, 0.4 * s, sl);
+  mesh(new THREE.BoxGeometry(0.5, 0.4, 0.45), '#6E8063', 0.15, 0.98, 0.05, sl);
+  mesh(new THREE.BoxGeometry(0.52, 0.42, 0.08), GOLD, 0.15, 0.98, 0.05, sl);
+
+  /* 每棟房子門口：花圈＋兩根拐杖糖；沒有門牆的地方放小聖誕樹 */
+  const WREATH = { post: [0, 2.35], roast: [0, 2.35], library: [0, 2.95, 1.95], reading: [0, 2.35], cheer: [-1, 2.35], share: [0, 2.35], calm: [0, 2.85] };
+  for (const b of buildings) {
+    const g = b.group, front = b.size[1] / 2;
+    const wr = WREATH[b.id];
+    if (wr) wreath(g, wr[0], wr[1], wr[2] ?? front + 0.14);
+    else xtree(g.position.x + 3.4, g.position.z + front + 1.6, 0.45, false);
+    const dx = wr ? wr[0] : 0;
+    cane(g, dx - 1.2, front + 1.0, 0.3);
+    cane(g, dx + 1.2, front + 1.0, Math.PI - 0.3);
+  }
+
+  /* 飄雪 */
+  const N = 700, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { pos[i * 3] = rand(-28, 28); pos[i * 3 + 1] = rand(0, 22); pos[i * 3 + 2] = rand(-28, 28); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const sc = document.createElement('canvas'); sc.width = sc.height = 32;
+  const sx = sc.getContext('2d'); const gr = sx.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  sx.fillStyle = gr; sx.fillRect(0, 0, 32, 32);
+  snow.pts = new THREE.Points(sg, new THREE.PointsMaterial({ size: 0.32, map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, opacity: 0.9 }));
+  scene.add(snow.pts);
+
+  /* 地上薄薄的積雪 */
+  for (let i = 0; i < 26; i++) {
+    const a = Math.random() * Math.PI * 2, r = rand(7, 22);
+    const p = mesh(new THREE.CircleGeometry(rand(0.6, 1.4), 12), '#FFFFFF', Math.cos(a) * r, 0.03, Math.sin(a) * r);
+    p.rotation.x = -Math.PI / 2; p.castShadow = false;
+  }
+}
+
 const trees = [];
 function tree(x, z, s = 1) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); scene.add(g);
@@ -341,7 +473,7 @@ function tree(x, z, s = 1) {
   mesh(new THREE.IcosahedronGeometry(0.75, 0), '#B3C9A0', 0.2, 2.7, 0.1, g);
   g.userData.p = Math.random() * 6; trees.push(g);
 }
-[[-17, -12], [-21, 12], [-14, 17], [17, -12], [21, 9], [14, 17], [-4, -14], [5, -15], [-12, -16], [13, -16], [-5, 18], [5, 18], [-20, -3], [20, -3]]
+[[-17, -12], [-21, 12], [-14, 17], [19.5, -12.5], [21, 9], [14, 17], [-4, -14], [5, -15], [-12, -16], [11.5, -16.5], [-5, 18], [5, 18], [-20, -3], [21.5, -9]]
   .forEach(([x, z]) => tree(x, z, rand(0.8, 1.3)));
 
 const flowerCols = ['#F2D27A', '#E9A6A6', '#FFFFFF', '#D98E6B'];
@@ -609,6 +741,19 @@ export function animateWorld(dt, t, { portrait, zzMoving }) {
     shore.scale.setScalar(1 + Math.sin(t * 1.2) * 0.012);
   }
   for (const d of dogs) updateDog(d, dt, t);
+
+  // 聖誕：燈泡閃爍、馴鹿點頭、飄雪
+  for (const k of twinkles) k.m.material.emissiveIntensity = motion ? k.base * (0.55 + 0.45 * Math.sin(t * 2.4 + k.p)) + 0.1 : k.base;
+  if (motion) for (const r of deers) { r.head.rotation.z = Math.sin(t * 1.6 + r.p) * 0.08; r.d.position.y = Math.abs(Math.sin(t * 1.6 + r.p)) * 0.03; }
+  if (snow.pts && motion) {
+    const a = snow.pts.geometry.attributes.position.array;
+    for (let i = 0; i < a.length; i += 3) {
+      a[i + 1] -= dt * (0.9 + (i % 7) * 0.08);
+      a[i] += Math.sin(t * 0.8 + i) * dt * 0.25;
+      if (a[i + 1] < 0) a[i + 1] = 22;
+    }
+    snow.pts.geometry.attributes.position.needsUpdate = true;
+  }
 
   // 直式手機上把名牌、霓虹燈放大，比較好點
   for (const b of buildings) {

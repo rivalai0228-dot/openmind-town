@@ -1,15 +1,15 @@
 /* 主程式：操作（點擊、鍵盤、縮放）、鏡頭、面板開關、畫面迴圈。 */
-import { $, save, persist, renderPass, onAllStamps, addStamp, toast, esc, reducedMotion } from './store.js?v=20261116a';
-import { DOG_LINES } from './config.js?v=20261116a';
-import { apiOn, refresh, sendVisit, onRemote } from './api.js?v=20261116a';
+import { $, save, persist, renderPass, onAllStamps, addStamp, toast, esc, reducedMotion } from './store.js?v=20261129a';
+import { DOG_LINES } from './config.js?v=20261129a';
+import { apiOn, refresh, sendVisit, onRemote } from './api.js?v=20261129a';
 
 renderPass();
 
 /* ---------- 載入 3D 小鎮；瀏覽器不支援就顯示提示 ---------- */
 let W, makePanels;
 try {
-  W = await import('./world.js?v=20261116a');
-  ({ makePanels } = await import('./panels.js?v=20261116a'));
+  W = await import('./world.js?v=20261129a');
+  ({ makePanels } = await import('./panels.js?v=20261129a'));
 } catch (e) {
   console.error(e);
   $('#intro').hidden = true;
@@ -70,6 +70,16 @@ function closePanel() {
 }
 
 onAllStamps(() => openPanel('passport'));
+
+/* 從 QR Code 進來（網址有 ?go=share 之類）：跳過開場，直接走到那棟房子並打開 */
+const goId = new URLSearchParams(location.search).get('go');
+const goB = goId && buildings.find(x => x.id === goId);
+if (goB) {
+  $('#intro').hidden = true;
+  running = true;
+  W.teleportTo(goB);
+  setTimeout(() => openPanel(goB.id), 300);
+}
 $('#close').onclick = closePanel;
 mask.onclick = closePanel;
 $('#passBtn').onclick = () => openPanel('passport');
