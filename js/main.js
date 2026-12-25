@@ -1,15 +1,15 @@
 /* 主程式：操作（點擊、鍵盤、縮放）、鏡頭、面板開關、畫面迴圈。 */
-import { $, save, persist, renderPass, onAllStamps, addStamp, toast, esc, reducedMotion } from './store.js?v=20261129a';
-import { DOG_LINES } from './config.js?v=20261129a';
-import { apiOn, refresh, sendVisit, onRemote } from './api.js?v=20261129a';
+import { $, save, persist, renderPass, onAllStamps, addStamp, toast, esc, reducedMotion } from './store.js?v=20261225a';
+import { DOG_LINES } from './config.js?v=20261225a';
+import { apiOn, refresh, sendVisit, onRemote } from './api.js?v=20261225a';
 
 renderPass();
 
 /* ---------- 載入 3D 小鎮；瀏覽器不支援就顯示提示 ---------- */
 let W, makePanels;
 try {
-  W = await import('./world.js?v=20261129a');
-  ({ makePanels } = await import('./panels.js?v=20261129a'));
+  W = await import('./world.js?v=20261225a');
+  ({ makePanels } = await import('./panels.js?v=20261225a'));
 } catch (e) {
   console.error(e);
   $('#intro').hidden = true;

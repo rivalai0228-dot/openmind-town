@@ -1,8 +1,8 @@
 /* 3D 小鎮：島、房子、霓虹燈、樹、雲、狗狗、角色。 */
 import * as THREE from '../lib/three.module.min.js';
-import { save, reducedMotion } from './store.js?v=20261129a';
-import { CHEER_WALL, XMAS } from './config.js?v=20261129a';
-import { apiOn, remote } from './api.js?v=20261129a';
+import { save, reducedMotion } from './store.js?v=20261225a';
+import { CHEER_WALL, XMAS } from './config.js?v=20261225a';
+import { apiOn, remote } from './api.js?v=20261225a';
 
 export { THREE };
 
