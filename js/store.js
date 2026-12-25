@@ -1,5 +1,5 @@
 /* 儲存與共用小工具：集章、造訪次數、按讚，只存在這台裝置的瀏覽器。 */
-import { STAMPS, BOOKS, STORAGE_KEY, LINE_OA_URL } from './config.js?v=20261225a';
+import { STAMPS, BOOKS, STORAGE_KEY, LINE_OA_URL, UPDATES } from './config.js?v=20261225b';
 
 export const $ = (s, root = document) => root.querySelector(s);
 export const $$ = (s, root = document) => [...root.querySelectorAll(s)];
@@ -89,4 +89,24 @@ export async function copyText(text) {
     const ok = document.execCommand('copy');
     ta.remove(); return ok;
   } catch (e) { return false; }
+}
+
+/** 30 天內有更新的房子：回傳 [日期, 內容]，否則 null */
+export function recentUpdate(id) {
+  const u = UPDATES[id];
+  if (!u) return null;
+  const age = Date.now() - new Date(u[0] + 'T00:00:00+08:00').getTime();
+  return age >= 0 && age < 30 * 864e5 ? u : null;
+}
+/** 這位訪客還沒看過的更新（看過就收起提示） */
+export function unseenUpdate(id) {
+  const u = recentUpdate(id);
+  return u && (save.seenUpd?.[id] !== u[0]) ? u : null;
+}
+export function markUpdateSeen(id) {
+  const u = recentUpdate(id);
+  if (!u) return;
+  save.seenUpd = save.seenUpd || {};
+  save.seenUpd[id] = u[0];
+  persist();
 }

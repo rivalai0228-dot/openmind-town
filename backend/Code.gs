@@ -28,7 +28,7 @@ const WALL_HEADERS = ['時間', '留言', '暱稱', '同意刊登', '上牆', '�
 const BUILDINGS = {
   post: '祝福郵局', roast: '烘豆小屋', market: '市集廣場', library: '慢讀文章館',
   office: '慢熟生活所', reading: '閱讀共鳴屋', cheer: '打氣小站',
-  calm: '狗狗安定站', share: '學員分享屋',
+  calm: '狗狗安定站', share: '學員分享屋', grow: '慢熟成長樹',
 };
 const SHARE_SHEET = '學員分享';
 const SHARE_HEADERS = ['時間', '活動', '心得', '暱稱', '同意公開心得', '同意公開照片', '上牆', '照片', '編號', '照片已開放'];

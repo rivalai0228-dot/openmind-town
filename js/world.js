@@ -1,8 +1,8 @@
 /* 3D 小鎮：島、房子、霓虹燈、樹、雲、狗狗、角色。 */
 import * as THREE from '../lib/three.module.min.js';
-import { save, reducedMotion } from './store.js?v=20261225a';
-import { CHEER_WALL, XMAS } from './config.js?v=20261225a';
-import { apiOn, remote } from './api.js?v=20261225a';
+import { save, reducedMotion, unseenUpdate } from './store.js?v=20261225b';
+import { CHEER_WALL, XMAS } from './config.js?v=20261225b';
+import { apiOn, remote } from './api.js?v=20261225b';
 
 export { THREE };
 
@@ -38,7 +38,7 @@ sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.radius = 4;
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.03;
-Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 70 });
+Object.assign(sun.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 90 });
 scene.add(sun);
 const fill = new THREE.DirectionalLight('#CFE3F5', 0.55);
 fill.position.set(16, 10, -10);
@@ -65,7 +65,7 @@ function mesh(geo, color, x = 0, y = 0, z = 0, parent = scene) {
 const rand = (a, b) => a + Math.random() * (b - a);
 
 /* ---------- 島與水面 ---------- */
-export const R = 24;
+export const R = 32;
 export const ground = mesh(new THREE.CylinderGeometry(R, R - 1.5, 2, 64), [M('#C9A27E'), M('#CBDCC0'), M('#A98564')], 0, -1, 0);
 /* 水面：有輕微起伏的波浪，會慢慢動 */
 const waterGeo = new THREE.PlaneGeometry(140, 140, 56, 56);
@@ -276,7 +276,59 @@ building('share', '學員分享屋', 15.5, -9, g => {
   mesh(new THREE.BoxGeometry(0.18, 0.1, 0.12), '#C98E9E', 0.25, 1.5, 0, cam);
 }, [4.4, 4, 6.4]);
 
+/* 慢熟成長樹：訪客每逛一棟房子，樹就長大一點；集滿章會開花結咖啡果 */
+const grow = { crown: [], trunk: null, blossoms: [], cherries: [], cur: 0 };
+building('grow', '慢熟成長樹', -12, 22, g => {
+  const hill = mesh(new THREE.SphereGeometry(2.6, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), '#B9CFA6', 0, 0, 0, g);
+  hill.scale.set(1, 0.32, 1); hill.receiveShadow = true;
+  const t = new THREE.Group(); t.position.y = 0.75; g.add(t); grow.tree = t;
+  grow.trunk = mesh(new THREE.CylinderGeometry(0.22, 0.34, 2, 7), '#8A6A55', 0, 1, 0, t);
+  [[0, 2.6, 0, 1.25], [-0.9, 2.2, 0.3, 0.9], [0.9, 2.3, -0.2, 0.95], [0.2, 3.3, 0.2, 0.9], [-0.5, 3.0, -0.6, 0.8], [0.6, 3.0, 0.7, 0.75]]
+    .forEach(([x, y, z, r], i) => { const c = mesh(new THREE.IcosahedronGeometry(r, 0), i % 2 ? '#86A379' : '#9DB58C', x, y, z, t); grow.crown.push(c); });
+  for (let i = 0; i < 14; i++) {
+    const a = i * 2.3, y = 2.2 + (i % 5) * 0.3, r = 1.05 + (i % 3) * 0.12;
+    grow.blossoms.push(mesh(new THREE.SphereGeometry(0.11, 6, 4), i % 3 ? '#F4B6C2' : '#FFFFFF', Math.cos(a) * r, y, Math.sin(a) * r, t));
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.9 + 1, y = 2.0 + (i % 4) * 0.35, r = 1.15;
+    grow.cherries.push(mesh(new THREE.SphereGeometry(0.12, 8, 6), '#C8323C', Math.cos(a) * r, y, Math.sin(a) * r, t));
+  }
+  const sign = new THREE.Group(); sign.position.set(2.4, 0, 1.8); sign.rotation.y = -0.4; g.add(sign);
+  mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), '#8A6A55', 0, 0.55, 0, sign);
+  mesh(new THREE.BoxGeometry(0.9, 0.5, 0.08), '#F3E3C8', 0, 1.1, 0, sign);
+  for (let i = 0; i < 4; i++) mesh(new THREE.BoxGeometry(0.5 - i * 0.08, 0.05, 0.02), '#86A379', 0, 0.95 + i * 0.1, 0.06, sign);
+}, [5.2, 5.2, 6.4], { solid: false, labelY: 7.2 });
+
+/* 待開發空地：還沒蓋，不是不會，是「還沒」 */
+export const plots = [];
+function plot(x, z, ry = 0) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+  const soil = mesh(new THREE.BoxGeometry(6, 0.08, 4.6), '#D2B48C', 0, 0.04, 0, g); soil.castShadow = false; soil.receiveShadow = true;
+  for (let i = -2; i <= 2; i++) { const f = mesh(new THREE.BoxGeometry(5.4, 0.1, 0.16), '#BF9F78', 0, 0.09, i * 0.85, g); f.castShadow = false; }
+  for (const [sx, sz] of [[-3, -2.3], [3, -2.3], [-3, 2.3], [3, 2.3]]) mesh(new THREE.BoxGeometry(0.12, 0.9, 0.12), '#B98A5E', sx, 0.45, sz, g);
+  const rope = (x1, z1, x2, z2) => { const r = mesh(new THREE.BoxGeometry(Math.hypot(x2 - x1, z2 - z1), 0.04, 0.04), '#E58A4E', (x1 + x2) / 2, 0.78, (z1 + z2) / 2, g); r.rotation.y = -Math.atan2(z2 - z1, x2 - x1); r.castShadow = false; };
+  rope(-3, -2.3, 3, -2.3); rope(-3, 2.3, 3, 2.3); rope(-3, -2.3, -3, 2.3); rope(3, -2.3, 3, 2.3);
+  for (let i = 0; i < 6; i++) {
+    const sp = new THREE.Group(); sp.position.set(-2 + (i % 3) * 2, 0.1, -0.85 + Math.floor(i / 3) * 1.7); g.add(sp);
+    mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 4), '#6E8063', 0, 0.17, 0, sp);
+    const l1 = mesh(new THREE.SphereGeometry(0.13, 6, 4), '#9BC47A', -0.1, 0.36, 0, sp); l1.scale.set(1, 0.45, 0.7);
+    const l2 = mesh(new THREE.SphereGeometry(0.13, 6, 4), '#9BC47A', 0.1, 0.38, 0, sp); l2.scale.set(1, 0.45, 0.7);
+  }
+  const post = new THREE.Group(); post.position.set(-2.3, 0, 2.6); g.add(post);
+  mesh(new THREE.BoxGeometry(0.12, 1.4, 0.12), '#8A6A55', 0, 0.7, 0, post);
+  mesh(new THREE.BoxGeometry(1.2, 0.6, 0.08), '#F3E3C8', 0, 1.3, 0, post);
+  const lb = label('待開發空地', { dash: true, bg: '#FFF4E0', h: 0.9 }); lb.position.set(0, 3.1, 0); g.add(lb);
+  const sub = label('還沒蓋，不是不會', { bg: '#FFFFFF', h: 0.62 }); sub.position.set(0, 2.25, 0); g.add(sub);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(6.4, 2, 5), new THREE.MeshBasicMaterial({ visible: false }));
+  hit.position.y = 1; g.add(hit);
+  const p = { group: g, label: lb, sub };
+  hit.userData.plot = p; lb.userData.plot = p; sub.userData.plot = p;
+  hitMeshes.push(hit, lb, sub); plots.push(p);
+}
+plot(12, 22); plot(0, -21); plot(-25.5, -4, Math.PI / 2); plot(25.5, -2, -Math.PI / 2);
+
 /* 主要道路 */
+pathSeg(0, 27.5, 0, 20); pathSeg(-12, 27.5, 0, 27.5);
 pathSeg(9, -1.4, 15.5, -1.4); pathSeg(15.5, -5, 15.5, -1.4);
 pathSeg(0, -9.1, 0, -1.4);
 pathSeg(0, 20, 0, 6); pathSeg(-9, 15.6, 9, 15.6);
@@ -286,7 +338,7 @@ pathSeg(-17, 8.6, -5, 8.6); pathSeg(-17, 6.6, -17, 8.6);
 pathSeg(5, 8.6, 17, 8.6); pathSeg(17, 6.6, 17, 8.6);
 
 /* ---------- 霓虹燈：每棟房子的造訪次數 ---------- */
-const NEON_COLORS = { post: '#FF5C8A', roast: '#FFB23F', market: '#3FE0D0', library: '#7CC6FF', office: '#C59BFF', reading: '#9BF06B', cheer: '#FF9F6B', calm: '#5DD39E', share: '#FFE066' };
+const NEON_COLORS = { post: '#FF5C8A', roast: '#FFB23F', market: '#3FE0D0', library: '#7CC6FF', office: '#C59BFF', reading: '#9BF06B', cheer: '#FF9F6B', calm: '#5DD39E', share: '#FFE066', grow: '#9BF06B' };
 function neonCanvas(text, color) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 160;
   const x = c.getContext('2d');
@@ -314,8 +366,8 @@ function neonTexture(b) {
   return tex;
 }
 for (const b of buildings) {
-  const y = b.id === 'market' ? 3.9 : 3.35;
-  const z = b.id === 'market' ? 2.2 : b.id === 'reading' ? 2.7 : 2.4;
+  const y = b.id === 'market' ? 3.9 : b.id === 'grow' ? 0.75 : 3.35;
+  const z = b.id === 'market' ? 2.2 : b.id === 'reading' ? 2.7 : b.id === 'grow' ? 3.3 : 2.4;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: neonTexture(b), depthTest: false, transparent: true }));
   sp.scale.set(3.2, 1, 1); sp.userData.base = sp.scale.clone();
   sp.position.set(0, y, z); sp.renderOrder = 9; sp.userData.b = b;
@@ -337,6 +389,14 @@ export function refreshLabels() {
     b.group.add(nl); b.label = nl;
     hitMeshes.splice(hitMeshes.indexOf(old), 1, nl);
   }
+  for (const p of plots) for (const [key, text, opt] of [['label', '待開發空地', { dash: true, bg: '#FFF4E0', h: 0.9 }], ['sub', '還沒蓋，不是不會', { bg: '#FFFFFF', h: 0.62 }]]) {
+    const old = p[key], nl = label(text, opt);
+    nl.position.copy(old.position); nl.userData.plot = p;
+    p.group.remove(old); old.material.map.dispose(); old.material.dispose();
+    p.group.add(nl); p[key] = nl;
+    hitMeshes.splice(hitMeshes.indexOf(old), 1, nl);
+  }
+  buildings.forEach(b => { if (b.badge) { b.group.remove(b.badge); hitMeshes.splice(hitMeshes.indexOf(b.badge), 1); b.badge = null; } badgeUpdate(b); });
 }
 
 /* ---------- 碰撞：房子實體 + 島的邊緣 ---------- */
@@ -447,8 +507,8 @@ if (XMAS) {
   }
 
   /* 飄雪 */
-  const N = 700, pos = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++) { pos[i * 3] = rand(-28, 28); pos[i * 3 + 1] = rand(0, 22); pos[i * 3 + 2] = rand(-28, 28); }
+  const N = 1000, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { pos[i * 3] = rand(-36, 36); pos[i * 3 + 1] = rand(0, 22); pos[i * 3 + 2] = rand(-36, 36); }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const sc = document.createElement('canvas'); sc.width = sc.height = 32;
   const sx = sc.getContext('2d'); const gr = sx.createRadialGradient(16, 16, 0, 16, 16, 16);
@@ -459,7 +519,7 @@ if (XMAS) {
 
   /* 地上薄薄的積雪 */
   for (let i = 0; i < 26; i++) {
-    const a = Math.random() * Math.PI * 2, r = rand(7, 22);
+    const a = Math.random() * Math.PI * 2, r = rand(7, 29);
     const p = mesh(new THREE.CircleGeometry(rand(0.6, 1.4), 12), '#FFFFFF', Math.cos(a) * r, 0.03, Math.sin(a) * r);
     p.rotation.x = -Math.PI / 2; p.castShadow = false;
   }
@@ -473,13 +533,14 @@ function tree(x, z, s = 1) {
   mesh(new THREE.IcosahedronGeometry(0.75, 0), '#B3C9A0', 0.2, 2.7, 0.1, g);
   g.userData.p = Math.random() * 6; trees.push(g);
 }
-[[-17, -12], [-21, 12], [-14, 17], [19.5, -12.5], [21, 9], [14, 17], [-4, -14], [5, -15], [-12, -16], [11.5, -16.5], [-5, 18], [5, 18], [-20, -3], [21.5, -9]]
+[[-17, -12], [-21, 12], [-14, 17], [19.5, -12.5], [21, 9], [14, 17], [-4, -14], [5, -15], [-12, -16], [11.5, -16.5], [-5, 18], [5, 18], [-20, -3], [21.5, -9],
+ [-27, 10], [27, 12], [-22, -19], [22, -19], [-8, -27], [8, -27.5], [-28, -12], [28, -11], [-24, 19], [24, 19], [-4.5, 29], [4.5, 29], [-17, 26], [17, 26]]
   .forEach(([x, z]) => tree(x, z, rand(0.8, 1.3)));
 
 const flowerCols = ['#F2D27A', '#E9A6A6', '#FFFFFF', '#D98E6B'];
 const flowerGeo = new THREE.SphereGeometry(0.13, 6, 4);
-for (let i = 0; i < 70; i++) {
-  const a = Math.random() * Math.PI * 2, r = rand(6, 22);
+for (let i = 0; i < 110; i++) {
+  const a = Math.random() * Math.PI * 2, r = rand(6, 29);
   const x = Math.cos(a) * r, z = Math.sin(a) * r;
   if (Math.abs(x) < 1.8 && z > 4) continue; // 不要長在主路上
   mesh(flowerGeo, flowerCols[i % 4], x, 0.15, z).castShadow = false;
@@ -553,7 +614,7 @@ function makeDog(t) {
 
   const d = { t, g, head, legs, tail, target: new THREE.Vector3(), speed: rand(1.4, 2.8), wait: rand(0, 3), phase: Math.random() * 6 };
   hit.userData.dog = d; hitMeshes.push(hit);
-  const p = randomSpot(4, 21) || new THREE.Vector3(0, 0, 12);
+  const p = randomSpot(4, 28) || new THREE.Vector3(0, 0, 12);
   g.position.copy(p); d.target.copy(p);
   dogs.push(d);
 }
@@ -624,7 +685,7 @@ function finishCritter(g, t, head, legs, tail, H, L, speed) {
   hit.position.y = (H + 1) / 2; g.add(hit);
   const d = { t, g, head, legs, tail, target: new THREE.Vector3(), speed, wait: rand(0, 3), phase: Math.random() * 6 };
   hit.userData.dog = d; hitMeshes.push(hit);
-  const p = randomSpot(4, 21) || new THREE.Vector3(0, 0, 12);
+  const p = randomSpot(4, 28) || new THREE.Vector3(0, 0, 12);
   g.position.copy(p); d.target.copy(p);
   dogs.push(d); return d;
 }
@@ -639,7 +700,7 @@ function updateDog(d, dt, t) {
     d.tail.rotation.y = Math.sin(t * 12 + d.phase) * 0.6;
     d.head.rotation.y = Math.sin(t * 0.8 + d.phase) * 0.4;
     if (d.t.kind === 'rabbit') { pos.y = 0; d.head.rotation.x = Math.sin(t * 6 + d.phase) * 0.08; }
-    if (d.wait <= 0) { const p = randomSpot(3, 21, pos); if (p) d.target.copy(p); }
+    if (d.wait <= 0) { const p = randomSpot(3, 28, pos); if (p) d.target.copy(p); }
     return;
   }
   tmp.subVectors(d.target, pos); tmp.y = 0; pos.y = 0;
@@ -701,6 +762,45 @@ export function marker(p) {
 }
 
 /* ---------- 每一格畫面的動態 ---------- */
+/* 成長樹長多大：看這位訪客逛了幾棟、集了幾個章 */
+export function growLevel() {
+  const N = buildings.length, n = buildings.filter(b => save.visited[b.id]).length;
+  const s = Object.values(save.stamps || {}).filter(Boolean).length;
+  return { n, N, s };
+}
+function growTick(dt) {
+  if (!grow.tree) return;
+  const { n, N, s } = growLevel();
+  const target = n / N;
+  grow.cur += (target - grow.cur) * Math.min(1, dt * (reducedMotion ? 99 : 1.2));
+  const k = grow.cur;
+  grow.tree.scale.setScalar(0.7 + 0.8 * k);
+  const show = 1 + Math.round(k * (grow.crown.length - 1));
+  grow.crown.forEach((c, i) => { const on = i < show; c.visible = on; });
+  grow.blossoms.forEach(b => (b.visible = s >= 3));
+  grow.cherries.forEach(b => (b.visible = s >= 5));
+}
+
+/* 30 天內有更新、訪客還沒看過的房子：上方飄一個「有更新」 */
+function badgeSprite() {
+  const c = document.createElement('canvas'); c.width = 360; c.height = 120;
+  const x = c.getContext('2d');
+  x.fillStyle = '#FF7A59'; x.strokeStyle = '#FFFFFF'; x.lineWidth = 10;
+  x.beginPath(); if (x.roundRect) x.roundRect(8, 8, 344, 104, 52); else x.rect(8, 8, 344, 104); x.fill(); x.stroke();
+  x.fillStyle = '#FFFFFF'; x.font = '700 58px "LXGW WenKai TC", "Noto Sans CJK TC", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('✦ 有更新', 180, 64);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sp.scale.set(2.4, 0.8, 1); sp.renderOrder = 11;
+  return sp;
+}
+export function badgeUpdate(b) {
+  const on = !!unseenUpdate(b.id);
+  if (on && !b.badge) { b.badge = badgeSprite(); b.badge.userData.b = b; b.group.add(b.badge); hitMeshes.push(b.badge); }
+  if (b.badge) b.badge.visible = on;
+}
+buildings.forEach(badgeUpdate);
+
 let waterTick = 0;
 export function animateWorld(dt, t, { portrait, zzMoving }) {
   const motion = reducedMotion ? 0 : 1;
@@ -741,6 +841,12 @@ export function animateWorld(dt, t, { portrait, zzMoving }) {
     shore.scale.setScalar(1 + Math.sin(t * 1.2) * 0.012);
   }
   for (const d of dogs) updateDog(d, dt, t);
+
+  growTick(dt);
+  for (const b of buildings) if (b.badge?.visible) {
+    b.badge.position.set(0, b.labelY + 1.15 + (motion ? Math.sin(t * 2.2) * 0.12 : 0), 0);
+    const k = motion ? 1 + Math.sin(t * 3) * 0.05 : 1; b.badge.scale.set(2.4 * k, 0.8 * k, 1);
+  }
 
   // 聖誕：燈泡閃爍、馴鹿點頭、飄雪
   for (const k of twinkles) k.m.material.emissiveIntensity = motion ? k.base * (0.55 + 0.45 * Math.sin(t * 2.4 + k.p)) + 0.1 : k.base;

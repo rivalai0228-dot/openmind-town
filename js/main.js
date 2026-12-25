@@ -1,15 +1,15 @@
 /* 主程式：操作（點擊、鍵盤、縮放）、鏡頭、面板開關、畫面迴圈。 */
-import { $, save, persist, renderPass, onAllStamps, addStamp, toast, esc, reducedMotion } from './store.js?v=20261225a';
-import { DOG_LINES } from './config.js?v=20261225a';
-import { apiOn, refresh, sendVisit, onRemote } from './api.js?v=20261225a';
+import { $, save, persist, renderPass, onAllStamps, addStamp, toast, esc, reducedMotion, recentUpdate, markUpdateSeen } from './store.js?v=20261225b';
+import { DOG_LINES } from './config.js?v=20261225b';
+import { apiOn, refresh, sendVisit, onRemote } from './api.js?v=20261225b';
 
 renderPass();
 
 /* ---------- 載入 3D 小鎮；瀏覽器不支援就顯示提示 ---------- */
 let W, makePanels;
 try {
-  W = await import('./world.js?v=20261225a');
-  ({ makePanels } = await import('./panels.js?v=20261225a'));
+  W = await import('./world.js?v=20261225b');
+  ({ makePanels } = await import('./panels.js?v=20261225b'));
 } catch (e) {
   console.error(e);
   $('#intro').hidden = true;
@@ -48,11 +48,13 @@ function openPanel(id) {
     save.visits[id] = (save.visits[id] || 0) + 1;
     save.visited[id] = 1;
     persist(); neonUpdate(b); sendVisit(id);
+    markUpdateSeen(id); W.badgeUpdate(b);
     if (buildings.every(x => save.visited[x.id])) setTimeout(() => addStamp('visit'), 600);
   }
 
   $('#sheetTitle').textContent = P.title;
-  $('#sheetBody').innerHTML = P.html();
+  const up = recentUpdate(id);
+  $('#sheetBody').innerHTML = (up ? `<p class="upd-strip"><b>${esc(up[0].slice(5).replace('-', '/'))} 更新</b>${esc(up[1])}</p>` : '') + P.html();
   $('#sheetBody').scrollTop = 0;
   P.bind?.();
   sheet.classList.add('show'); mask.classList.add('show');
@@ -114,11 +116,11 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
 /* ---------- 縮放（滾輪、兩指、按鈕） ---------- */
 let zoom = 1, zoomCur = 1;
-const ZMIN = 0.4, ZMAX = 1.8;
+const ZMIN = 0.4, ZMAX = 2.6;
 const setZoom = z => (zoom = Math.min(ZMAX, Math.max(ZMIN, z)));
 $('#zin').onclick = () => setZoom(zoom * 0.8);
 $('#zout').onclick = () => setZoom(zoom / 0.8);
-$('#zall').onclick = () => setZoom(zoom > 1.6 ? 1 : ZMAX);
+$('#zall').onclick = () => setZoom(zoom > 2 ? 1 : ZMAX);
 canvas.addEventListener('wheel', e => { e.preventDefault(); if (!panelOpen) setZoom(zoom * (e.deltaY > 0 ? 1.08 : 0.93)); }, { passive: false });
 
 const pts = new Map();
@@ -155,6 +157,7 @@ canvas.addEventListener('click', e => {
     toast(`我是${esc(d.t.name)}<br><span class="thin">${esc(lines[Math.floor(Math.random() * lines.length)])}</span>`);
     return;
   }
+  if (hit?.object.userData.plot) { openPanel('plot'); return; }
   if (hit?.object.userData.b) {
     const b = hit.object.userData.b;
     if (b.door.distanceTo(zz.pos) < 4.5) { openPanel(b.id); return; }
@@ -173,6 +176,8 @@ canvas.addEventListener('click', e => {
 /* ---------- 開始 ---------- */
 $('#start').onclick = () => {
   $('#intro').hidden = true;
+  const ups = buildings.filter(b => recentUpdate(b.id) && save.seenUpd?.[b.id] !== recentUpdate(b.id)[0]);
+  if (ups.length) setTimeout(() => toast(`最近有更新<br><span class="thin">${ups.map(b => esc(b.name)).join('、')}</span>`), 1200);
   running = true;
   canvas.focus({ preventScroll: true });
   setTimeout(() => $('#hint').classList.add('fade'), 6000);
@@ -242,7 +247,7 @@ function updateCamera(dt, portrait) {
   const viewW = (portrait ? 21 : 40) * zoomCur;
   const hHalf = Math.atan(Math.tan(HALF_VFOV) * asp);
   const D = viewW / 2 / Math.tan(hHalf);
-  const ov = THREE.MathUtils.clamp((zoomCur - 1.1) / 0.6, 0, 1);
+  const ov = THREE.MathUtils.clamp((zoomCur - 1.1) / 0.9, 0, 1);
   const fx = THREE.MathUtils.lerp(zz.pos.x * 0.85, 0, ov);
   const fz = THREE.MathUtils.lerp(zz.pos.z - (portrait ? 5 : 7.5), 1, ov);
   camFocus.lerp(tmp.set(fx, 1, fz), reducedMotion ? 1 : Math.min(1, dt * 3));

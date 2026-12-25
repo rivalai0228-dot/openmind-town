@@ -1,10 +1,11 @@
 /* 每棟房子打開後的內容。html() 產生畫面，bind() 綁定按鈕。 */
-import { FB_URL, FB_NAME, CHEER_FORM_URL, CHEER_WALL, LINE_OA_ID, TODAY_DEAL, TODAY_BEAN, PREORDER, BAG_NOTE_ENABLED, CARDS, SW_CARDS, FLAVORS, PRICES, MARKETS, MARKET_CODE, TOPICS, BOOKS, SERVICES, ABOUT, BLOG_URL, ARTICLES, STAMPS } from './config.js?v=20261225a';
-import { apiOn, remote, refresh, sendPaw, submitCheer } from './api.js?v=20261225a';
-import { $, $$, esc, escBr, save, persist, addStamp, stampCount, ensureCode, lineLink, copyText } from './store.js?v=20261225a';
-import { buildings, teleportTo } from './world.js?v=20261225a';
-import { calmPanel } from './calm.js?v=20261225a';
-import { sharePanel } from './share.js?v=20261225a';
+import { FB_URL, FB_NAME, CHEER_FORM_URL, CHEER_WALL, LINE_OA_ID, TODAY_DEAL, TODAY_BEAN, PREORDER, BAG_NOTE_ENABLED, CARDS, SW_CARDS, FLAVORS, PRICES, MARKETS, MARKET_CODE, TOPICS, BOOKS, SERVICES, ABOUT, BLOG_URL, ARTICLES, STAMPS } from './config.js?v=20261225b';
+import { apiOn, remote, refresh, sendPaw, submitCheer } from './api.js?v=20261225b';
+import { $, $$, esc, escBr, save, persist, addStamp, stampCount, ensureCode, lineLink, copyText, unseenUpdate } from './store.js?v=20261225b';
+import { buildings, teleportTo } from './world.js?v=20261225b';
+import { calmPanel } from './calm.js?v=20261225b';
+import { sharePanel } from './share.js?v=20261225b';
+import { growPanel, plotPanel } from './grow.js?v=20261225b';
 
 let drawn = null; // 目前抽到的祝福卡 {deck, i}（關掉面板再打開還會在）
 const DECKS = { all: () => CARDS, sw: () => SW_CARDS };
@@ -531,6 +532,8 @@ export function makePanels({ openPanel }) {
     /* ---------- 打氣小站 ---------- */
     calm: calmPanel,
     share: sharePanel,
+    grow: growPanel,
+    plot: plotPanel,
 
     cheer: {
       title: '打氣小站',
@@ -660,7 +663,7 @@ export function makePanels({ openPanel }) {
       title: '快速前往',
       html: () => `
         <p class="muted">點一下就走到建築門口，直接進去逛。</p>
-        <div class="shelves">${buildings.map(b => `<button class="shelf go" data-id="${b.id}">${save.visited[b.id] ? '<i class="seen" aria-label="逛過"></i>' : '<i></i>'}${esc(b.name)}</button>`).join('')}</div>`,
+        <div class="shelves">${buildings.map(b => `<button class="shelf go" data-id="${b.id}">${save.visited[b.id] ? '<i class="seen" aria-label="逛過"></i>' : '<i></i>'}${esc(b.name)}${unseenUpdate(b.id) ? '<span class="new-tag">新</span>' : ''}</button>`).join('')}</div>`,
       bind() {
         $$('.go').forEach(el => (el.onclick = () => {
           const b = buildings.find(x => x.id === el.dataset.id);

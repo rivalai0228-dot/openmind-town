@@ -368,3 +368,24 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:#B4704E;fle
 .sh-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#F3EADB}
 .sh-photos.n1 img{aspect-ratio:4/3}
 .xmas-hi{display:block;margin-top:4px;color:#C8323C;font-size:15px}
+
+/* 有更新提示 */
+.upd-strip{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#FFE9DF;color:#7A3B22;font-size:14px;line-height:1.5}
+.upd-strip b{margin-right:8px;color:#D9532F}
+.new-tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;background:#FF7A59;color:#fff;font-size:12px;font-weight:700;vertical-align:middle}
+/* 慢熟成長樹 */
+.g-bar{height:12px;border-radius:99px;background:#EFE6D6;overflow:hidden}
+.g-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#9BC47A,#6E8063);transition:width .8s}
+.g-flips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g-flip{position:relative;min-height:96px;border:0;padding:0;background:none;cursor:pointer;perspective:600px;font:inherit;color:#3F322A}
+.g-flip span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:10px;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .5s cubic-bezier(.22,1,.36,1);font-size:14px;line-height:1.5;text-align:left;box-shadow:0 3px 10px rgba(63,50,42,.1)}
+.g-flip small{font-size:11px;opacity:.7}
+.g-front{background:#ECE6DF;border:1px dashed #B9AFA4}
+.g-back{background:#E3EED9;border:1px solid #9BC47A;transform:rotateY(180deg)}
+.g-flip.on .g-front{transform:rotateY(-180deg)}
+.g-flip.on .g-back{transform:rotateY(0)}
+@media (prefers-reduced-motion:reduce){.g-flip span{transition:none}}
+.g-time{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid #CBDCC0;display:flex;flex-direction:column;gap:8px}
+.g-time li{position:relative;display:flex;gap:10px;font-size:14px;line-height:1.5}
+.g-time li::before{content:"";position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:#9BC47A;border:2px solid #fff}
+.g-time b{flex:none;color:#6E8063}
