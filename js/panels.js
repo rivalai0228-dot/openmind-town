@@ -1,11 +1,11 @@
 /* 每棟房子打開後的內容。html() 產生畫面，bind() 綁定按鈕。 */
-import { FB_URL, FB_NAME, CHEER_FORM_URL, CHEER_WALL, LINE_OA_ID, TODAY_DEAL, TODAY_BEAN, PREORDER, BAG_NOTE_ENABLED, CARDS, SW_CARDS, FLAVORS, PRICES, MARKETS, MARKET_CODE, TOPICS, BOOKS, SERVICES, ABOUT, BLOG_URL, ARTICLES, STAMPS } from './config.js?v=20261225b';
-import { apiOn, remote, refresh, sendPaw, submitCheer } from './api.js?v=20261225b';
-import { $, $$, esc, escBr, save, persist, addStamp, stampCount, ensureCode, lineLink, copyText, unseenUpdate } from './store.js?v=20261225b';
-import { buildings, teleportTo } from './world.js?v=20261225b';
-import { calmPanel } from './calm.js?v=20261225b';
-import { sharePanel } from './share.js?v=20261225b';
-import { growPanel, plotPanel } from './grow.js?v=20261225b';
+import { FB_URL, FB_NAME, CHEER_FORM_URL, CHEER_WALL, LINE_OA_ID, TODAY_DEAL, TODAY_BEAN, PREORDER, BAG_NOTE_ENABLED, CARDS, SW_CARDS, FLAVORS, PRICES, MARKETS, MARKET_CODE, TOPICS, BOOKS, SERVICES, ABOUT, BLOG_URL, ARTICLES, STAMPS } from './config.js?v=20261225c';
+import { apiOn, remote, refresh, sendPaw, submitCheer } from './api.js?v=20261225c';
+import { $, $$, esc, escBr, save, persist, addStamp, stampCount, ensureCode, lineLink, copyText, unseenUpdate } from './store.js?v=20261225c';
+import { buildings, teleportTo } from './world.js?v=20261225c';
+import { calmPanel } from './calm.js?v=20261225c';
+import { sharePanel } from './share.js?v=20261225c';
+import { growPanel, plotPanel } from './grow.js?v=20261225c';
 
 let drawn = null; // 目前抽到的祝福卡 {deck, i}（關掉面板再打開還會在）
 const DECKS = { all: () => CARDS, sw: () => SW_CARDS };

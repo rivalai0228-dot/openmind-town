@@ -1,7 +1,7 @@
 /* 慢熟成長樹＋待開發空地：把「成長型心態」放進小鎮 */
-import { TIMELINE, GROWTH_FLIPS, LINE_OA_ID, STAMPS } from './config.js?v=20261225b';
-import { $$, esc } from './store.js?v=20261225b';
-import { growLevel } from './world.js?v=20261225b';
+import { TIMELINE, GROWTH_FLIPS, LINE_OA_ID, STAMPS } from './config.js?v=20261225c';
+import { $$, esc } from './store.js?v=20261225c';
+import { growLevel } from './world.js?v=20261225c';
 
 const md = d => d.slice(5).replace('-', '/');
 

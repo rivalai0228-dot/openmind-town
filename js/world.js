@@ -1,8 +1,8 @@
 /* 3D 小鎮：島、房子、霓虹燈、樹、雲、狗狗、角色。 */
 import * as THREE from '../lib/three.module.min.js';
-import { save, reducedMotion, unseenUpdate } from './store.js?v=20261225b';
-import { CHEER_WALL, XMAS } from './config.js?v=20261225b';
-import { apiOn, remote } from './api.js?v=20261225b';
+import { save, reducedMotion, unseenUpdate } from './store.js?v=20261225c';
+import { CHEER_WALL, XMAS } from './config.js?v=20261225c';
+import { apiOn, remote } from './api.js?v=20261225c';
 
 export { THREE };
 
@@ -742,15 +742,127 @@ function charSprite(src, h) {
   sh.rotation.x = -Math.PI / 2; scene.add(sh);
   return { sp, sh, pos: new THREE.Vector3() };
 }
-export const zz = charSprite('img/zz_letsgo.png', 3.1);
-export const puff = charSprite('img/puff.png', 1.6);
-zz.pos.set(0, 0, 17);
-puff.pos.set(1.6, 0, 18);
+/* 吱吱與泡芙：用整套動作圖（轉面、走路、姿勢）換格播放 */
+const FR = {"zz_front":{"h":2.937,"w":1.154},"zz_wave":{"h":2.948,"w":1.275},"zz_side":{"h":2.931,"w":0.923},"zz_back":{"h":2.92,"w":1.014},"zz_point":{"h":2.942,"w":1.245},"zz_walk1":{"h":2.939,"w":1.446},"zz_walk2":{"h":2.979,"w":1.114},"zz_walk3":{"h":2.944,"w":1.485},"zz_walk4":{"h":2.957,"w":1.037},"puff_sit":{"h":1.497,"w":0.739},"puff_sit34":{"h":1.504,"w":0.96},"puff_sitside":{"h":1.499,"w":1.332},"puff_back":{"h":1.487,"w":0.727},"puff_stand34":{"h":1.462,"w":0.939},"puff_walk1":{"h":1.44,"w":1.858},"puff_walk2":{"h":1.411,"w":1.761},"puff_walk3":{"h":1.407,"w":1.878},"puff_walk4":{"h":1.414,"w":1.806},"puff_lie":{"h":0.671,"w":1.582},"puff_belly":{"h":0.817,"w":1.829},"puff_bow":{"h":1.193,"w":1.404},"puff_paw":{"h":1.333,"w":1.187}};
+function animChar(names, shadowR) {
+  const mat = new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.02 });
+  const sp = new THREE.Sprite(mat); sp.center.set(0.5, 0); scene.add(sp);
+  const tex = {}, flipTex = {};
+  let cur = null, curFlip = 1, want = [names[0], 1];
+  const apply = (n, f) => {
+    const t = f < 0 ? flipTex[n] : tex[n];
+    if (!t) return;
+    if (mat.map !== t) { const first = !mat.map; mat.map = t; if (first) mat.needsUpdate = true; }
+    cur = n; curFlip = f;
+    sp.scale.set(FR[n].w, FR[n].h, 1);
+  };
+  names.forEach(n => loader.load(`img/anim/${n}.png`, t => {
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const f = t.clone(); f.repeat.set(-1, 1); f.offset.set(1, 0); f.needsUpdate = true;
+    tex[n] = t; flipTex[n] = f;
+    if (want[0] === n) apply(n, want[1]);
+  }));
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(shadowR, 20), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.16, depthWrite: false }));
+  sh.rotation.x = -Math.PI / 2; scene.add(sh);
+  return {
+    sp, sh, pos: new THREE.Vector3(),
+    set(n, f = 1) { want = [n, f]; if (cur !== n || curFlip !== f) apply(n, f); },
+    get frame() { return cur; },
+  };
+}
+const ZZ_FRAMES = ['zz_front', 'zz_walk1', 'zz_walk2', 'zz_walk3', 'zz_walk4', 'zz_back', 'zz_wave', 'zz_point', 'zz_side'];
+const PUFF_FRAMES = ['puff_sit', 'puff_walk1', 'puff_walk2', 'puff_walk3', 'puff_walk4', 'puff_back', 'puff_stand34', 'puff_lie', 'puff_belly', 'puff_bow', 'puff_paw', 'puff_sit34', 'puff_sitside'];
+export const zz = animChar(ZZ_FRAMES, 0.62);
+export const puff = animChar(PUFF_FRAMES, 0.5);
+puff.sp.userData.puff = true; hitMeshes.push(puff.sp);
+
+/* 動作狀態 */
+const za = { phase: 0, prev: new THREE.Vector3(), idle: 0, face: 1, gest: null, gestT: 0, next: 5, gi: 0 };
+const pa = { phase: 0, prev: new THREE.Vector3(), rest: 0, face: 1, act: null, actT: 0, bellyAt: 22 + Math.random() * 10 };
+/** 點泡芙：舉手握手 */
+export function petPuff() { pa.act = 'puff_paw'; pa.actT = 2.6; pa.rest = Math.min(pa.rest, 3); }
+
+function animZZ(dt, t, moving, motion) {
+  const vx = (zz.pos.x - za.prev.x) / Math.max(dt, 1e-4), vz = (zz.pos.z - za.prev.z) / Math.max(dt, 1e-4);
+  za.prev.copy(zz.pos);
+  const v = Math.hypot(vx, vz);
+  let y = 0, rot = 0;
+  if (moving && v > 0.3) {
+    za.idle = 0; za.gest = null;
+    za.phase += dt * v * 1.6;
+    if (Math.abs(vx) > 0.38 * v) {
+      if (Math.abs(vx) > 0.3) za.face = vx > 0 ? 1 : -1;
+      zz.set('zz_walk' + (1 + (Math.floor(za.phase) % 4)), za.face);
+      y = Math.abs(Math.sin(za.phase * Math.PI / 2)) * 0.05;
+    } else {
+      zz.set(vz < 0 ? 'zz_back' : 'zz_front');
+      y = Math.abs(Math.sin(za.phase * Math.PI / 2)) * 0.12;
+      rot = Math.sin(za.phase * Math.PI / 2) * 0.05;
+    }
+  } else {
+    za.idle += dt;
+    if (za.gest) {
+      za.gestT -= dt;
+      zz.set(za.gest);
+      if (za.gestT <= 0) { za.gest = null; za.next = za.idle + 7 + Math.random() * 5; }
+    } else {
+      zz.set('zz_front');
+      if (motion && za.idle > za.next) { za.gest = za.gi++ % 2 ? 'zz_point' : 'zz_wave'; za.gestT = 1.8; }
+      y = Math.sin(t * 1.8) * 0.015;
+    }
+  }
+  zz.sp.material.rotation = rot * motion;
+  zz.sp.position.set(zz.pos.x, y * motion, zz.pos.z);
+  zz.sh.position.set(zz.pos.x, 0.04, zz.pos.z);
+}
+
+function animPuff(dt, t, zzMoving, motion) {
+  tmp.set(zz.pos.x + 1.5, 0, zz.pos.z + 1);
+  const pd = puff.pos.distanceTo(tmp);
+  const resting = pa.frame === 'puff_lie' || pa.frame === 'puff_belly';
+  // 趴著的時候吱吱出發：先伸個懶腰再跟上
+  if (pd > 0.6 && resting && !pa.act) { pa.act = 'puff_bow'; pa.actT = 0.55; }
+  if (pd > 0.3 && !(pa.act === 'puff_bow')) puff.pos.lerp(tmp, Math.min(1, dt * 3));
+  const vx = (puff.pos.x - pa.prev.x) / Math.max(dt, 1e-4), vz = (puff.pos.z - pa.prev.z) / Math.max(dt, 1e-4);
+  pa.prev.copy(puff.pos);
+  const v = Math.hypot(vx, vz);
+  let y = 0, f;
+  if (pa.act) {
+    pa.actT -= dt; f = pa.act; puff.set(f, pa.face);
+    if (pa.actT <= 0) pa.act = null;
+  } else if (v > 0.45) {
+    pa.rest = 0;
+    pa.phase += dt * Math.max(v, 1.5) * 2.0;
+    if (Math.abs(vx) > 0.38 * v) {
+      if (Math.abs(vx) > 0.3) pa.face = vx > 0 ? -1 : 1;
+      f = 'puff_walk' + (1 + (Math.floor(pa.phase) % 4)); puff.set(f, pa.face);
+      y = Math.abs(Math.sin(pa.phase * Math.PI / 2)) * 0.04;
+    } else {
+      f = vz < 0 ? 'puff_back' : 'puff_stand34'; puff.set(f, vz < 0 ? 1 : -pa.face);
+      y = Math.abs(Math.sin(pa.phase * Math.PI / 2)) * 0.08;
+    }
+  } else {
+    pa.rest += dt;
+    if (motion && pa.rest > pa.bellyAt && pa.rest < pa.bellyAt + 3.5) f = 'puff_belly';
+    else if (motion && pa.rest > 12) f = 'puff_lie';
+    else f = 'puff_sit';
+    if (pa.rest > pa.bellyAt + 3.5) pa.bellyAt = pa.rest + 25 + Math.random() * 15;
+    puff.set(f, f === 'puff_sit' ? 1 : pa.face);
+    if (f === 'puff_sit') y = Math.sin(t * 2) * 0.01;
+  }
+  pa.frame = f;
+  puff.sp.position.set(puff.pos.x, y * motion, puff.pos.z);
+  const wide = f === 'puff_lie' || f === 'puff_belly' || (f && f.startsWith('puff_walk'));
+  puff.sh.scale.set(wide ? 1.7 : 1, 1, 1);
+  puff.sh.position.set(puff.pos.x, 0.04, puff.pos.z);
+}
+zz.pos.set(0, 0, 17); za.prev.copy(zz.pos);
+puff.pos.set(1.5, 0, 18); pa.prev.copy(puff.pos);
 
 /** 瞬間移到某棟建築門口（快速前往用） */
 export function teleportTo(b) {
-  zz.pos.copy(b.door);
-  puff.pos.set(b.door.x + 1.5, 0, b.door.z + 1);
+  zz.pos.copy(b.door); za.prev.copy(zz.pos);
+  puff.pos.set(b.door.x + 1.5, 0, b.door.z + 1); pa.prev.copy(puff.pos);
 }
 
 /* ---------- 點地面時的漣漪 ---------- */
@@ -805,15 +917,8 @@ let waterTick = 0;
 export function animateWorld(dt, t, { portrait, zzMoving }) {
   const motion = reducedMotion ? 0 : 1;
 
-  zz.sp.position.set(zz.pos.x, zzMoving ? Math.abs(Math.sin(t * 11)) * 0.18 * motion : 0, zz.pos.z);
-  zz.sh.position.set(zz.pos.x, 0.04, zz.pos.z);
-
-  // 泡芙跟在吱吱右後方
-  tmp.set(zz.pos.x + 1.5, 0, zz.pos.z + 1);
-  const pd = puff.pos.distanceTo(tmp);
-  if (pd > 0.3) puff.pos.lerp(tmp, Math.min(1, dt * 3));
-  puff.sp.position.set(puff.pos.x, (pd > 0.5 ? Math.abs(Math.sin(t * 14)) * 0.14 : Math.sin(t * 2) * 0.02) * motion, puff.pos.z);
-  puff.sh.position.set(puff.pos.x, 0.04, puff.pos.z);
+  animZZ(dt, t, zzMoving, motion);
+  animPuff(dt, t, zzMoving, motion);  // 泡芙跟在吱吱右後方
 
   for (const s of steam) {
     const k = (t * 0.35 + s.o) % 1;

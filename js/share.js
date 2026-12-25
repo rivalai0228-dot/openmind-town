@@ -1,7 +1,7 @@
 /* 學員分享屋：課程結束後，學員掃 QR Code 來寫心得、傳照片。吱吱在試算表打勾才會上牆。 */
-import { SHARE_EVENTS, LINE_OA_ID } from './config.js?v=20261225b';
-import { getShares, submitShare } from './api.js?v=20261225b';
-import { $, esc, escBr } from './store.js?v=20261225b';
+import { SHARE_EVENTS, LINE_OA_ID } from './config.js?v=20261225c';
+import { getShares, submitShare } from './api.js?v=20261225c';
+import { $, esc, escBr } from './store.js?v=20261225c';
 
 const MAX_PHOTOS = 3, MAX_TEXT = 300;
 const evFromUrl = () => new URLSearchParams(location.search).get('ev') || '';
