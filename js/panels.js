@@ -1,11 +1,11 @@
 /* 每棟房子打開後的內容。html() 產生畫面，bind() 綁定按鈕。 */
-import { FB_URL, FB_NAME, CHEER_FORM_URL, CHEER_WALL, LINE_OA_ID, TODAY_DEAL, TODAY_BEAN, PREORDER, BAG_NOTE_ENABLED, CARDS, SW_CARDS, FLAVORS, PRICES, MARKETS, MARKET_CODE, TOPICS, BOOKS, SERVICES, ABOUT, BLOG_URL, ARTICLES, STAMPS } from './config.js?v=20261225d';
-import { apiOn, remote, refresh, sendPaw, submitCheer } from './api.js?v=20261225d';
-import { $, $$, esc, escBr, save, persist, addStamp, stampCount, ensureCode, lineLink, copyText, unseenUpdate } from './store.js?v=20261225d';
-import { buildings, teleportTo } from './world.js?v=20261225d';
-import { calmPanel } from './calm.js?v=20261225d';
-import { sharePanel } from './share.js?v=20261225d';
-import { growPanel, plotPanel } from './grow.js?v=20261225d';
+import { FB_URL, FB_NAME, CHEER_FORM_URL, CHEER_WALL, LINE_OA_ID, TODAY_DEAL, TODAY_BEAN, PREORDER, BAG_NOTE_ENABLED, CARDS, SW_CARDS, FLAVORS, PRICES, MARKETS, MARKET_CODE, TOPICS, BOOKS, SERVICES, ABOUT, BLOG_URL, ARTICLES, STAMPS } from './config.js?v=20261225e';
+import { apiOn, remote, refresh, sendPaw, submitCheer } from './api.js?v=20261225e';
+import { $, $$, esc, escBr, save, persist, addStamp, stampCount, ensureCode, lineLink, copyText, unseenUpdate } from './store.js?v=20261225e';
+import { buildings, teleportTo } from './world.js?v=20261225e';
+import { calmPanel } from './calm.js?v=20261225e';
+import { sharePanel } from './share.js?v=20261225e';
+import { growPanel, plotPanel } from './grow.js?v=20261225e';
 
 let drawn = null; // 目前抽到的祝福卡 {deck, i}（關掉面板再打開還會在）
 const DECKS = { all: () => CARDS, sw: () => SW_CARDS };
@@ -23,7 +23,7 @@ function showDeal() {
     <div class="deal-board">
       <div class="deal-head">
         <div><p class="deal-date">${d.getMonth() + 1}/${d.getDate()}　TODAY</p><h3 id="dealTitle" class="wk">${esc(D.title)}</h3></div>
-        <img src="img/guide/point.png" alt="">
+        <img src="img/guide/coffee.webp" alt="">
       </div>
       <ul class="deal-list">${D.items.map(([n, p, s, sub]) => `
         <li><span class="deal-name">${esc(n)}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="deal-dots" aria-hidden="true"></span>${s
@@ -111,7 +111,7 @@ async function makeCardImage(to, line, name, msg, sw) {
     for (const l of mlines) { x.fillText(l, 130, y); y += 66; }
   }
   // 吱吱貼圖
-  try { const im = await loadImg('img/guide/hello.png'); const h = 250, w = h * im.width / im.height; x.drawImage(im, W - 120 - w, H - 300 - h, w, h); } catch (e) {}
+  try { const im = await loadImg('img/guide/heart.webp'); const h = 250, w = h * im.width / im.height; x.drawImage(im, W - 120 - w, H - 300 - h, w, h); } catch (e) {}
   // 品牌 LOGO（放在白色名牌上）
   x.strokeStyle = '#D9C7AE'; x.lineWidth = 3; x.setLineDash([10, 10]); x.beginPath(); x.moveTo(130, H - 300); x.lineTo(W - 130, H - 300); x.stroke(); x.setLineDash([]);
   try { const lg = await loadImg('img/logo.png'); const lh = 170, lw = Math.min(W - 260, lh * lg.width / lg.height), lh2 = lw * lg.height / lg.width; x.drawImage(lg, (W - lw) / 2, H - 290 + (190 - lh2) / 2, lw, lh2); }
@@ -153,7 +153,7 @@ async function makePassImage(code) {
   x.fillStyle = '#3F322A'; x.font = `500 38px ${NS}`;
   x.fillText('購買時出示這張卡，', 130, 805);
   x.fillText('送你一張可愛小狗貼紙。', 130, 860);
-  try { const im = await loadImg('img/guide/cheer.png'); const h = 260, w = h * im.width / im.height; x.drawImage(im, W - 120 - w, 770, w, h); } catch (e) {}
+  try { const im = await loadImg('img/guide/clap.webp'); const h = 260, w = h * im.width / im.height; x.drawImage(im, W - 120 - w, 770, w, h); } catch (e) {}
   x.strokeStyle = '#D9C7AE'; x.lineWidth = 3; x.setLineDash([10, 10]); x.beginPath(); x.moveTo(130, H - 300); x.lineTo(W - 130, H - 300); x.stroke(); x.setLineDash([]);
   try { const lg = await loadImg('img/logo.png'); const lh = 170, lw = Math.min(W - 260, lh * lg.width / lg.height), lh2 = lw * lg.height / lg.width; x.drawImage(lg, (W - lw) / 2, H - 290 + (190 - lh2) / 2, lw, lh2); } catch (e) {}
   const dataUrl = c.toDataURL('image/jpeg', 0.92);
@@ -252,7 +252,7 @@ export function makePanels({ openPanel }) {
     post: {
       title: '祝福郵局',
       html: () => `
-        <div class="guide"><img src="img/guide/point.png" alt=""><p>今天想把這杯咖啡，送給誰呢？先抽一張看看。</p></div>
+        <div class="guide"><img src="img/guide/letter.webp" alt=""><p>今天想把這杯咖啡，送給誰呢？先抽一張看看。</p></div>
         <div id="cardBox" aria-live="polite"></div>
         <div class="row draw-row">
           <button class="btn" id="drawBtn">抽一張祝福</button>
@@ -344,7 +344,7 @@ export function makePanels({ openPanel }) {
     roast: {
       title: '烘豆小屋',
       html: () => `
-        <div class="guide"><img src="img/guide/point.png" alt=""><p>今天想喝哪一杯？先看看今日優惠，再幫自己選一杯心情咖啡。</p></div>
+        <div class="guide"><img src="img/guide/coffee.webp" alt=""><p>今天想喝哪一杯？先看看今日優惠，再幫自己選一杯心情咖啡。</p></div>
         ${TODAY_DEAL.enabled ? `<button class="btn light deal-open" id="dealBtn">今日優惠菜單</button>` : ''}
         <section class="bag brew" aria-labelledby="brewT">
           <h3 id="brewT" class="wk">濾掛沖煮小卡</h3>
@@ -447,7 +447,7 @@ export function makePanels({ openPanel }) {
     market: {
       title: '市集廣場',
       html: () => `
-        <div class="guide"><img src="img/guide/hello.png" alt=""><p>我和泡芙會在市集等你，來攤位聞聞咖啡香、抽一張祝福吧！</p></div>
+        <div class="guide"><img src="img/guide/hello.webp" alt=""><p>我和泡芙會在市集等你，來攤位聞聞咖啡香、抽一張祝福吧！</p></div>
         ${MARKETS.map(m => `<div class="rec"><p class="wk mid">${esc(m.date)}　${esc(m.time)}</p><p>${esc(m.place)}</p><p class="muted">${esc(m.note)}</p></div>`).join('')}
         ${save.stamps.market
           ? `<p class="ok">✓ 已經蓋過市集章了，謝謝你來！</p>`
@@ -477,7 +477,7 @@ export function makePanels({ openPanel }) {
     library: {
       title: '慢讀文章館',
       html: () => `
-        <div class="guide"><img src="img/guide/side.png" alt=""><p>吱吱社工師的觀察筆記和圖卡，一杯咖啡的時間就能讀完。</p></div>
+        <div class="guide"><img src="img/guide/side.webp" alt=""><p>吱吱社工師的觀察筆記和圖卡，一杯咖啡的時間就能讀完。</p></div>
         <a class="fb-card" href="${esc(FB_URL)}" target="_blank" rel="noopener">
           <span class="fb-ico"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg></span>
           <span class="fb-txt"><b>${esc(FB_NAME)}</b><small>到臉書粉專讀吱吱的最新文章</small></span>
@@ -511,7 +511,7 @@ export function makePanels({ openPanel }) {
     reading: {
       title: '閱讀共鳴屋',
       html: () => `
-        <div class="guide"><img src="img/guide/rest.png" alt=""><p>吱吱最近在讀的書，和讀完留在心裡的一句話。有共鳴就按一下。</p></div>
+        <div class="guide"><img src="img/guide/read.webp" alt=""><p>吱吱最近在讀的書，和讀完留在心裡的一句話。有共鳴就按一下。</p></div>
         ${BOOKS.map(b => `<div class="rec">
           <p class="wk mid">${esc(b.title)}</p>
           <p class="muted">${esc(b.author)}</p>
@@ -540,7 +540,7 @@ export function makePanels({ openPanel }) {
     cheer: {
       title: '打氣小站',
       html: () => `
-        <div class="guide"><img src="img/guide/rest.png" alt=""><p>累了就在這裡坐一下。看看大家的打氣，有共鳴就蓋個腳印說「我懂」。</p></div>
+        <div class="guide"><img src="img/guide/chest.webp" alt=""><p>累了就在這裡坐一下。看看大家的打氣，有共鳴就蓋個腳印說「我懂」。</p></div>
         <p class="muted" id="wallInfo">吱吱精選打氣牆</p>
         <div class="wall" id="wallBox" aria-live="polite"></div>
 
@@ -630,7 +630,7 @@ export function makePanels({ openPanel }) {
     office: {
       title: '慢熟生活所',
       html: () => `
-        <div class="guide"><img src="img/guide/hello.png" alt="吱吱社工師和泡芙"><p><span class="wk">${esc(ABOUT.hi)}</span><br><small class="muted">${esc(ABOUT.role)}</small></p></div>
+        <div class="guide"><img src="img/guide/hug.webp" alt="吱吱社工師和泡芙"><p><span class="wk">${esc(ABOUT.hi)}</span><br><small class="muted">${esc(ABOUT.role)}</small></p></div>
         <p class="motto wk">${esc(ABOUT.motto)}</p>
         <div class="about">${ABOUT.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>
         <section class="bag slow" aria-labelledby="slowT">
@@ -682,10 +682,10 @@ export function makePanels({ openPanel }) {
         const n = stampCount(), total = STAMPS.length, done = n === total;
         const visited = buildings.filter(b => save.visited[b.id]).length;
         return `
-          ${done ? '' : `<div class="guide"><img src="img/guide/walk.png" alt=""><p>已經集了 ${n} 個章，慢慢逛就好，不用急。</p></div>`}
+          ${done ? '' : `<div class="guide"><img src="img/guide/walk.webp" alt=""><p>已經集了 ${n} 個章，慢慢逛就好，不用急。</p></div>`}
           <div class="stamps">${STAMPS.map(([k, t]) => `<div class="stamp ${save.stamps[k] ? 'on' : ''}" aria-label="${esc(t)}${save.stamps[k] ? '，已蓋章' : '，還沒蓋'}">${esc(t)}</div>`).join('')}</div>
           ${done
-            ? `<div class="guide"><img src="img/guide/cheer.png" alt=""><p>集滿了！謝謝你慢慢逛完小鎮。</p></div>
+            ? `<div class="guide"><img src="img/guide/clap.webp" alt=""><p>集滿了！謝謝你慢慢逛完小鎮。</p></div>
                <div class="rec"><p>兌換碼 <b class="wk big">${esc(ensureCode())}</b></p><p class="muted">把下面這張「集章完成卡」給吱吱看，或傳到吱吱的 LINE 官方帳號，購買時送你一張可愛小狗貼紙。</p></div>
                <div id="passImg" class="stack" aria-live="polite"><p class="muted">完成卡製作中…</p></div>`
             : `<p>已集 ${n} / ${total} 個章。抽祝福、寫祝福、心情咖啡、市集暗號，再加上逛遍每一棟房子，就能集滿。</p>

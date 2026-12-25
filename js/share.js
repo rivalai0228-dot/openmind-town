@@ -1,7 +1,7 @@
 /* 學員分享屋：課程結束後，學員掃 QR Code 來寫心得、傳照片。吱吱在試算表打勾才會上牆。 */
-import { SHARE_EVENTS, LINE_OA_ID } from './config.js?v=20261225d';
-import { getShares, submitShare } from './api.js?v=20261225d';
-import { $, esc, escBr } from './store.js?v=20261225d';
+import { SHARE_EVENTS, LINE_OA_ID } from './config.js?v=20261225e';
+import { getShares, submitShare } from './api.js?v=20261225e';
+import { $, esc, escBr } from './store.js?v=20261225e';
 
 const MAX_PHOTOS = 3, MAX_TEXT = 300;
 const evFromUrl = () => new URLSearchParams(location.search).get('ev') || '';
@@ -36,7 +36,7 @@ export const sharePanel = {
   html: () => {
     const ev = evFromUrl();
     return `
-      <div class="guide"><img src="img/guide/hello.png" alt=""><p>謝謝你來參加！把今天的收穫、心情或照片留給吱吱吧，一句話也很好。</p></div>
+      <div class="guide"><img src="img/guide/clap.webp" alt=""><p>謝謝你來參加！把今天的收穫、心情或照片留給吱吱吧，一句話也很好。</p></div>
       <form class="bag" id="shForm" aria-labelledby="shT">
         <h3 id="shT" class="wk">寫下今天的心得</h3>
         <label>參加的活動<input type="text" id="shEv" maxlength="30" list="shEvList" value="${esc(ev)}" placeholder="例如：樂齡人際關係課"></label>
@@ -86,7 +86,7 @@ export const sharePanel = {
       btn.disabled = false; btn.textContent = '送出給吱吱';
       if (r && r.ok) {
         const pub = $('#shOkText').checked || $('#shOkPhoto').checked;
-        $('#shForm').innerHTML = `<div class="guide"><img src="img/guide/paw.png" alt=""><p><b>收到了，謝謝你！</b><br>吱吱看過後，${pub ? '會挑選放上分享牆。' : '會好好收著。'}</p></div>`;
+        $('#shForm').innerHTML = `<div class="guide"><img src="img/guide/heart.webp" alt=""><p><b>收到了，謝謝你！</b><br>吱吱看過後，${pub ? '會挑選放上分享牆。' : '會好好收著。'}</p></div>`;
       } else {
         msg.innerHTML = `${r?.error === 'slow_down' ? '現在分享的人好多，請過幾分鐘再試一次。' : '網站這邊暫時送不出去。'}<br>${lineFallback(ev, text)}`;
       }

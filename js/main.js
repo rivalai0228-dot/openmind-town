@@ -1,15 +1,15 @@
 /* 主程式：操作（點擊、鍵盤、縮放）、鏡頭、面板開關、畫面迴圈。 */
-import { $, save, persist, renderPass, onAllStamps, addStamp, toast, esc, reducedMotion, recentUpdate, markUpdateSeen } from './store.js?v=20261225d';
-import { DOG_LINES } from './config.js?v=20261225d';
-import { apiOn, refresh, sendVisit, onRemote } from './api.js?v=20261225d';
+import { $, save, persist, renderPass, onAllStamps, addStamp, toast, esc, reducedMotion, recentUpdate, markUpdateSeen } from './store.js?v=20261225e';
+import { DOG_LINES } from './config.js?v=20261225e';
+import { apiOn, refresh, sendVisit, onRemote } from './api.js?v=20261225e';
 
 renderPass();
 
 /* ---------- 載入 3D 小鎮；瀏覽器不支援就顯示提示 ---------- */
 let W, makePanels;
 try {
-  W = await import('./world.js?v=20261225d');
-  ({ makePanels } = await import('./panels.js?v=20261225d'));
+  W = await import('./world.js?v=20261225e');
+  ({ makePanels } = await import('./panels.js?v=20261225e'));
 } catch (e) {
   console.error(e);
   $('#intro').hidden = true;
@@ -157,7 +157,7 @@ canvas.addEventListener('click', e => {
     toast(`我是${esc(d.t.name)}<br><span class="thin">${esc(lines[Math.floor(Math.random() * lines.length)])}</span>`);
     return;
   }
-  if (hit?.object.userData.puff) { W.petPuff(); toast('我是泡芙<br><span class="thin">握手！今天也慢慢來。</span>'); return; }
+  if (hit?.object.userData.puff) { W.petPuff(); toast('我是泡芙<br><span class="thin">前腳趴下、屁股翹高，是邀你一起玩喔！</span>'); return; }
   if (hit?.object.userData.plot) { openPanel('plot'); return; }
   if (hit?.object.userData.b) {
     const b = hit.object.userData.b;

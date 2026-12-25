@@ -1,8 +1,8 @@
 /* 3D 小鎮：島、房子、霓虹燈、樹、雲、狗狗、角色。 */
 import * as THREE from '../lib/three.module.min.js';
-import { save, reducedMotion, unseenUpdate } from './store.js?v=20261225d';
-import { CHEER_WALL, XMAS } from './config.js?v=20261225d';
-import { apiOn, remote } from './api.js?v=20261225d';
+import { save, reducedMotion, unseenUpdate } from './store.js?v=20261225e';
+import { CHEER_WALL, XMAS } from './config.js?v=20261225e';
+import { apiOn, remote } from './api.js?v=20261225e';
 
 export { THREE };
 
@@ -743,7 +743,7 @@ function charSprite(src, h) {
   return { sp, sh, pos: new THREE.Vector3() };
 }
 /* 吱吱與泡芙：用整套動作圖（轉面、走路、姿勢）換格播放 */
-const FR = {"zz_front":{"h":2.937,"w":1.154},"zz_wave":{"h":2.948,"w":1.275},"zz_side":{"h":2.931,"w":0.923},"zz_back":{"h":2.92,"w":1.014},"zz_point":{"h":2.942,"w":1.245},"zz_walk1":{"h":2.939,"w":1.446},"zz_walk2":{"h":2.979,"w":1.114},"zz_walk3":{"h":2.944,"w":1.485},"zz_walk4":{"h":2.957,"w":1.037},"puff_sit":{"h":1.497,"w":0.739},"puff_sit34":{"h":1.504,"w":0.96},"puff_sitside":{"h":1.499,"w":1.332},"puff_back":{"h":1.487,"w":0.727},"puff_stand34":{"h":1.462,"w":0.939},"puff_walk1":{"h":1.44,"w":1.858},"puff_walk2":{"h":1.411,"w":1.761},"puff_walk3":{"h":1.407,"w":1.878},"puff_walk4":{"h":1.414,"w":1.806},"puff_lie":{"h":0.671,"w":1.582},"puff_belly":{"h":0.817,"w":1.829},"puff_bow":{"h":1.193,"w":1.404},"puff_paw":{"h":1.333,"w":1.187},"zz_fwalk1":{"h":2.993,"w":1.133},"zz_fwalk2":{"h":2.998,"w":1.112},"zz_fwalk3":{"h":2.993,"w":1.128},"zz_fwalk4":{"h":2.993,"w":1.106},"zz_bwalk1":{"h":2.828,"w":1.385},"zz_bwalk2":{"h":2.865,"w":1.129},"zz_bwalk3":{"h":2.828,"w":1.411},"zz_bwalk4":{"h":2.849,"w":1.172}};
+const FR = {"zz_front":{"h":2.937,"w":1.154},"zz_wave":{"h":2.948,"w":1.275},"zz_side":{"h":2.931,"w":0.923},"zz_back":{"h":2.92,"w":1.014},"zz_point":{"h":2.942,"w":1.245},"zz_walk1":{"h":2.939,"w":1.446},"zz_walk2":{"h":2.979,"w":1.114},"zz_walk3":{"h":2.944,"w":1.485},"zz_walk4":{"h":2.957,"w":1.037},"puff_sit":{"h":1.497,"w":0.739},"puff_sit34":{"h":1.504,"w":0.96},"puff_sitside":{"h":1.499,"w":1.332},"puff_back":{"h":1.487,"w":0.727},"puff_stand34":{"h":1.462,"w":0.939},"puff_walk1":{"h":1.44,"w":1.858},"puff_walk2":{"h":1.411,"w":1.761},"puff_walk3":{"h":1.407,"w":1.878},"puff_walk4":{"h":1.414,"w":1.806},"puff_lie":{"h":0.671,"w":1.582},"puff_belly":{"h":0.817,"w":1.829},"puff_bow":{"h":1.193,"w":1.404},"puff_paw":{"h":1.333,"w":1.187},"zz_fwalk1":{"h":2.993,"w":1.133},"zz_fwalk2":{"h":2.998,"w":1.112},"zz_fwalk3":{"h":2.993,"w":1.128},"zz_fwalk4":{"h":2.993,"w":1.106},"zz_bwalk1":{"h":2.828,"w":1.385},"zz_bwalk2":{"h":2.865,"w":1.129},"zz_bwalk3":{"h":2.828,"w":1.411},"zz_bwalk4":{"h":2.849,"w":1.172},"zz_coffee":{"h":2.938,"w":1.129},"zz_letter":{"h":3.003,"w":1.203},"zz_read":{"h":2.373,"w":1.375},"zz_heart":{"h":2.982,"w":1.126},"zz_clap":{"h":2.93,"w":1.164},"zz_chest":{"h":2.91,"w":1.018}};
 function animChar(names, shadowR) {
   const mat = new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.02 });
   const sp = new THREE.Sprite(mat); sp.center.set(0.5, 0); scene.add(sp);
@@ -756,7 +756,7 @@ function animChar(names, shadowR) {
     cur = n; curFlip = f;
     sp.scale.set(FR[n].w, FR[n].h, 1);
   };
-  names.forEach(n => loader.load(`img/anim/${n}.png`, t => {
+  names.forEach(n => loader.load(`img/anim/${n}.webp`, t => {
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     const f = t.clone(); f.repeat.set(-1, 1); f.offset.set(1, 0); f.needsUpdate = true;
     tex[n] = t; flipTex[n] = f;
@@ -770,17 +770,18 @@ function animChar(names, shadowR) {
     get frame() { return cur; },
   };
 }
-const ZZ_FRAMES = ['zz_front', 'zz_walk1', 'zz_walk2', 'zz_walk3', 'zz_walk4', 'zz_fwalk1', 'zz_fwalk2', 'zz_fwalk3', 'zz_fwalk4', 'zz_bwalk1', 'zz_bwalk2', 'zz_bwalk3', 'zz_bwalk4', 'zz_back', 'zz_wave', 'zz_point', 'zz_side'];
+const ZZ_FRAMES = ['zz_front', 'zz_walk1', 'zz_walk2', 'zz_walk3', 'zz_walk4', 'zz_fwalk1', 'zz_fwalk2', 'zz_fwalk3', 'zz_fwalk4', 'zz_bwalk1', 'zz_bwalk2', 'zz_bwalk3', 'zz_bwalk4', 'zz_back', 'zz_wave', 'zz_point', 'zz_side', 'zz_coffee', 'zz_heart', 'zz_clap', 'zz_chest', 'zz_letter', 'zz_read'];
 const PUFF_FRAMES = ['puff_sit', 'puff_walk1', 'puff_walk2', 'puff_walk3', 'puff_walk4', 'puff_back', 'puff_stand34', 'puff_lie', 'puff_belly', 'puff_bow', 'puff_paw', 'puff_sit34', 'puff_sitside'];
 export const zz = animChar(ZZ_FRAMES, 0.62);
 export const puff = animChar(PUFF_FRAMES, 0.5);
 puff.sp.userData.puff = true; hitMeshes.push(puff.sp);
 
 /* 動作狀態 */
+const IDLE_GEST = ['zz_wave', 'zz_coffee', 'zz_point', 'zz_heart', 'zz_clap', 'zz_chest'];
 const za = { phase: 0, prev: new THREE.Vector3(), idle: 0, face: 1, gest: null, gestT: 0, next: 5, gi: 0 };
 const pa = { phase: 0, prev: new THREE.Vector3(), rest: 0, face: 1, act: null, actT: 0, bellyAt: 22 + Math.random() * 10 };
-/** 點泡芙：舉手握手 */
-export function petPuff() { pa.act = 'puff_paw'; pa.actT = 2.6; pa.rest = Math.min(pa.rest, 3); }
+/** 點泡芙：前腳趴下、屁股翹高，邀你一起玩 */
+export function petPuff() { pa.act = 'puff_bow'; pa.actT = 2.4; pa.rest = Math.min(pa.rest, 3); }
 
 function animZZ(dt, t, moving, motion) {
   const vx = (zz.pos.x - za.prev.x) / Math.max(dt, 1e-4), vz = (zz.pos.z - za.prev.z) / Math.max(dt, 1e-4);
@@ -805,10 +806,11 @@ function animZZ(dt, t, moving, motion) {
     if (za.gest) {
       za.gestT -= dt;
       zz.set(za.gest);
-      if (za.gestT <= 0) { za.gest = null; za.next = za.idle + 7 + Math.random() * 5; }
+      if (za.gestT <= 0) { za.gest = null; za.next = za.idle + 4 + Math.random() * 3; }
     } else {
       zz.set('zz_front');
-      if (motion && za.idle > za.next) { za.gest = za.gi++ % 2 ? 'zz_point' : 'zz_wave'; za.gestT = 1.8; }
+      if (motion && za.idle > 30) zz.set('zz_read');
+      else if (motion && za.idle > za.next) { za.gest = IDLE_GEST[za.gi++ % IDLE_GEST.length]; za.gestT = 2.2; }
       y = Math.sin(t * 1.8) * 0.015;
     }
   }
