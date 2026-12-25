@@ -1,6 +1,6 @@
 /* 狗狗安定站：安定訊號配對小遊戲（點選或拉線配對） */
-import { CALM_PAIRS } from './config.js?v=20261225c';
-import { $, $$, esc } from './store.js?v=20261225c';
+import { CALM_PAIRS } from './config.js?v=20261225d';
+import { $, $$, esc } from './store.js?v=20261225d';
 
 const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const LINE_COLORS = ['#B4704E', '#6E8063', '#D99A3E', '#7C8FB0', '#B0607C', '#5E9C95', '#8A6A55'];
@@ -23,7 +23,7 @@ export const calmPanel = {
   html: () => {
     const dogs = shuffle(CALM_PAIRS), humans = shuffle(CALM_PAIRS);
     return `
-      <div class="guide"><img src="img/zz_happy.png" alt=""><p>狗狗緊張的時候，會用一些小動作安撫自己，這叫做<b>安定訊號</b>。其實人也會！幫每隻柴柴找到做一樣事情的人吧。</p></div>
+      <div class="guide"><img src="img/guide/calm.png" alt=""><p>狗狗緊張的時候，會用一些小動作安撫自己，這叫做<b>安定訊號</b>。其實人也會！幫每隻柴柴找到做一樣事情的人吧。</p></div>
       <p class="muted cm-how">玩法：先點左邊的柴柴、再點右邊的人；或從圓點拉一條線過去。</p>
       <div class="cm-board" id="cmBoard">
         <svg class="cm-lines" id="cmLines" aria-hidden="true"></svg>

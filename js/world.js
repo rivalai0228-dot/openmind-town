@@ -1,8 +1,8 @@
 /* 3D 小鎮：島、房子、霓虹燈、樹、雲、狗狗、角色。 */
 import * as THREE from '../lib/three.module.min.js';
-import { save, reducedMotion, unseenUpdate } from './store.js?v=20261225c';
-import { CHEER_WALL, XMAS } from './config.js?v=20261225c';
-import { apiOn, remote } from './api.js?v=20261225c';
+import { save, reducedMotion, unseenUpdate } from './store.js?v=20261225d';
+import { CHEER_WALL, XMAS } from './config.js?v=20261225d';
+import { apiOn, remote } from './api.js?v=20261225d';
 
 export { THREE };
 
@@ -743,7 +743,7 @@ function charSprite(src, h) {
   return { sp, sh, pos: new THREE.Vector3() };
 }
 /* 吱吱與泡芙：用整套動作圖（轉面、走路、姿勢）換格播放 */
-const FR = {"zz_front":{"h":2.937,"w":1.154},"zz_wave":{"h":2.948,"w":1.275},"zz_side":{"h":2.931,"w":0.923},"zz_back":{"h":2.92,"w":1.014},"zz_point":{"h":2.942,"w":1.245},"zz_walk1":{"h":2.939,"w":1.446},"zz_walk2":{"h":2.979,"w":1.114},"zz_walk3":{"h":2.944,"w":1.485},"zz_walk4":{"h":2.957,"w":1.037},"puff_sit":{"h":1.497,"w":0.739},"puff_sit34":{"h":1.504,"w":0.96},"puff_sitside":{"h":1.499,"w":1.332},"puff_back":{"h":1.487,"w":0.727},"puff_stand34":{"h":1.462,"w":0.939},"puff_walk1":{"h":1.44,"w":1.858},"puff_walk2":{"h":1.411,"w":1.761},"puff_walk3":{"h":1.407,"w":1.878},"puff_walk4":{"h":1.414,"w":1.806},"puff_lie":{"h":0.671,"w":1.582},"puff_belly":{"h":0.817,"w":1.829},"puff_bow":{"h":1.193,"w":1.404},"puff_paw":{"h":1.333,"w":1.187}};
+const FR = {"zz_front":{"h":2.937,"w":1.154},"zz_wave":{"h":2.948,"w":1.275},"zz_side":{"h":2.931,"w":0.923},"zz_back":{"h":2.92,"w":1.014},"zz_point":{"h":2.942,"w":1.245},"zz_walk1":{"h":2.939,"w":1.446},"zz_walk2":{"h":2.979,"w":1.114},"zz_walk3":{"h":2.944,"w":1.485},"zz_walk4":{"h":2.957,"w":1.037},"puff_sit":{"h":1.497,"w":0.739},"puff_sit34":{"h":1.504,"w":0.96},"puff_sitside":{"h":1.499,"w":1.332},"puff_back":{"h":1.487,"w":0.727},"puff_stand34":{"h":1.462,"w":0.939},"puff_walk1":{"h":1.44,"w":1.858},"puff_walk2":{"h":1.411,"w":1.761},"puff_walk3":{"h":1.407,"w":1.878},"puff_walk4":{"h":1.414,"w":1.806},"puff_lie":{"h":0.671,"w":1.582},"puff_belly":{"h":0.817,"w":1.829},"puff_bow":{"h":1.193,"w":1.404},"puff_paw":{"h":1.333,"w":1.187},"zz_fwalk1":{"h":2.993,"w":1.133},"zz_fwalk2":{"h":2.998,"w":1.112},"zz_fwalk3":{"h":2.993,"w":1.128},"zz_fwalk4":{"h":2.993,"w":1.106},"zz_bwalk1":{"h":2.828,"w":1.385},"zz_bwalk2":{"h":2.865,"w":1.129},"zz_bwalk3":{"h":2.828,"w":1.411},"zz_bwalk4":{"h":2.849,"w":1.172}};
 function animChar(names, shadowR) {
   const mat = new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.02 });
   const sp = new THREE.Sprite(mat); sp.center.set(0.5, 0); scene.add(sp);
@@ -770,7 +770,7 @@ function animChar(names, shadowR) {
     get frame() { return cur; },
   };
 }
-const ZZ_FRAMES = ['zz_front', 'zz_walk1', 'zz_walk2', 'zz_walk3', 'zz_walk4', 'zz_back', 'zz_wave', 'zz_point', 'zz_side'];
+const ZZ_FRAMES = ['zz_front', 'zz_walk1', 'zz_walk2', 'zz_walk3', 'zz_walk4', 'zz_fwalk1', 'zz_fwalk2', 'zz_fwalk3', 'zz_fwalk4', 'zz_bwalk1', 'zz_bwalk2', 'zz_bwalk3', 'zz_bwalk4', 'zz_back', 'zz_wave', 'zz_point', 'zz_side'];
 const PUFF_FRAMES = ['puff_sit', 'puff_walk1', 'puff_walk2', 'puff_walk3', 'puff_walk4', 'puff_back', 'puff_stand34', 'puff_lie', 'puff_belly', 'puff_bow', 'puff_paw', 'puff_sit34', 'puff_sitside'];
 export const zz = animChar(ZZ_FRAMES, 0.62);
 export const puff = animChar(PUFF_FRAMES, 0.5);
@@ -795,9 +795,10 @@ function animZZ(dt, t, moving, motion) {
       zz.set('zz_walk' + (1 + (Math.floor(za.phase) % 4)), za.face);
       y = Math.abs(Math.sin(za.phase * Math.PI / 2)) * 0.05;
     } else {
-      zz.set(vz < 0 ? 'zz_back' : 'zz_front');
-      y = Math.abs(Math.sin(za.phase * Math.PI / 2)) * 0.12;
-      rot = Math.sin(za.phase * Math.PI / 2) * 0.05;
+      const k = 1 + (Math.floor(za.phase) % 4);
+      if (vz < 0) zz.set('zz_bwalk' + k, vx < -0.3 ? -1 : 1);
+      else zz.set('zz_fwalk' + k);
+      y = Math.abs(Math.sin(za.phase * Math.PI / 2)) * 0.05;
     }
   } else {
     za.idle += dt;

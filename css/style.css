@@ -389,3 +389,6 @@ label.check input{width:20px;height:20px;margin-top:2px;accent-color:#B4704E;fle
 .g-time li{position:relative;display:flex;gap:10px;font-size:14px;line-height:1.5}
 .g-time li::before{content:"";position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:#9BC47A;border:2px solid #fff}
 .g-time b{flex:none;color:#6E8063}
+
+.guide img{width:auto;height:124px;max-width:44%;object-fit:contain;object-position:bottom}
+.deal-head img{width:auto;height:100px}

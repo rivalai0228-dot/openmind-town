@@ -1,7 +1,7 @@
 /* 慢熟成長樹＋待開發空地：把「成長型心態」放進小鎮 */
-import { TIMELINE, GROWTH_FLIPS, LINE_OA_ID, STAMPS } from './config.js?v=20261225c';
-import { $$, esc } from './store.js?v=20261225c';
-import { growLevel } from './world.js?v=20261225c';
+import { TIMELINE, GROWTH_FLIPS, LINE_OA_ID, STAMPS } from './config.js?v=20261225d';
+import { $$, esc } from './store.js?v=20261225d';
+import { growLevel } from './world.js?v=20261225d';
 
 const md = d => d.slice(5).replace('-', '/');
 
@@ -11,7 +11,7 @@ export const growPanel = {
     const { n, N, s } = growLevel();
     const stage = n === 0 ? '一顆小種子' : n < N / 2 ? '冒出新芽的小樹' : n < N ? '慢慢長高的樹' : s >= 5 ? '開花又結果的大樹' : '枝葉茂密的大樹';
     return `
-      <div class="guide"><img src="img/zz_happy.png" alt=""><p>「慢熟」其實就是<b>成長型心態</b>：相信能力和關係，都是可以一點一點長出來的。</p></div>
+      <div class="guide"><img src="img/guide/walk.png" alt=""><p>「慢熟」其實就是<b>成長型心態</b>：相信能力和關係，都是可以一點一點長出來的。</p></div>
       <section class="bag" aria-labelledby="gT1">
         <h3 id="gT1" class="wk">你的成長樹：${esc(stage)}</h3>
         <div class="g-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${n}" aria-label="逛過的房子"><i style="width:${Math.round(n / N * 100)}%"></i></div>
@@ -49,7 +49,7 @@ export const growPanel = {
 export const plotPanel = {
   title: '待開發空地',
   html: () => `
-    <div class="guide"><img src="img/zz_letsgo.png" alt=""><p>這塊地還沒蓋房子。不是不會蓋，是<b>還沒</b>。</p></div>
+    <div class="guide"><img src="img/guide/point.png" alt=""><p>這塊地還沒蓋房子。不是不會蓋，是<b>還沒</b>。</p></div>
     <section class="bag">
       <p>心理學家卡蘿・杜維克說，一句「還沒（yet）」，就能把「我做不到」變成「我正在學」。</p>
       <p>慢熟小鎮也是這樣：先把地留著，等想法慢慢長出來，再一棟一棟蓋。</p>
